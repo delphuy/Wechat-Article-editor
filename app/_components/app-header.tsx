@@ -1,7 +1,7 @@
 import { Copy, Moon, Save, Send, Sun } from "lucide-react";
 import Link from "next/link";
 import type React from "react";
-import type { ActiveTab } from "../_types/formatter";
+import type { ActiveTab, WordCount } from "../_types/formatter";
 
 type AppHeaderProps = {
   isDarkMode: boolean;
@@ -15,6 +15,9 @@ type AppHeaderProps = {
   activeTab: ActiveTab;
   setActiveTab: React.Dispatch<React.SetStateAction<ActiveTab>>;
   dirty?: boolean;
+  articleTitle?: string;
+  wordCount?: WordCount;
+  onCopyTitle?: () => void;
 };
 
 export function AppHeader({
@@ -29,7 +32,14 @@ export function AppHeader({
   activeTab,
   setActiveTab,
   dirty,
+  articleTitle,
+  wordCount,
+  onCopyTitle,
 }: AppHeaderProps) {
+  const displayTitle = articleTitle?.trim() ? articleTitle.trim() : "未命名";
+  const truncatedTitle =
+    displayTitle.length > 24 ? `${displayTitle.slice(0, 24)}…` : displayTitle;
+
   return (
     <header className="bg-(--neo-app-header) border-b border-(--neo-line) sticky top-0 z-20">
       <div className="w-full mx-auto px-2.5 sm:px-3 h-12 flex items-center justify-between gap-2">
@@ -49,6 +59,32 @@ export function AppHeader({
             <span className="hidden lg:inline neo-text-muted font-medium"> · 公众号排版</span>
           </h1>
         </Link>
+
+        <div className="hidden md:flex min-w-0 flex-1 items-center justify-center gap-2 px-2">
+          <div className="flex min-w-0 max-w-[min(100%,28rem)] items-center gap-1.5">
+            <span
+              className="truncate text-xs font-medium text-(--neo-on-header)"
+              title={displayTitle}
+            >
+              {truncatedTitle}
+            </span>
+            {onCopyTitle && (
+              <button
+                type="button"
+                onClick={onCopyTitle}
+                className="neo-button neo-button-ghost p-1 h-7 w-7 flex items-center justify-center shrink-0"
+                title="复制标题"
+              >
+                <Copy className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+          {wordCount && (
+            <span className="shrink-0 text-[11px] tabular-nums text-(--neo-muted)">
+              {wordCount.chars} 字 · {wordCount.readTime} 分钟
+            </span>
+          )}
+        </div>
 
         <div className="min-w-0 overflow-x-auto scrollbar-hide">
           <div className="flex items-center justify-end gap-1.5">

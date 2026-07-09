@@ -331,6 +331,19 @@ export default function EditorPage() {
     }
   }, [buildExportHtml, showToast]);
 
+  const handleCopyTitle = useCallback(async () => {
+    if (!articleTitle) {
+      showToast("暂无标题（请用 # 一级标题）", "error");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(articleTitle);
+      showToast("标题已复制");
+    } catch {
+      showToast("复制标题失败", "error");
+    }
+  }, [articleTitle, showToast]);
+
   return (
     <main className="min-h-screen flex flex-col neo-app-bg font-sans relative overflow-x-hidden">
       <Toast toast={toast} />
@@ -401,6 +414,9 @@ export default function EditorPage() {
           hasContent={Boolean(inputText.trim())}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
+          articleTitle={articleTitle}
+          wordCount={wordCount}
+          onCopyTitle={handleCopyTitle}
         />
 
         <div className="flex-1 w-full mx-auto p-1.5 sm:p-2 overflow-hidden">

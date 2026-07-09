@@ -1,5 +1,6 @@
 import { Marked, Renderer, type Tokens } from "marked";
 import { expandFunBlocks } from "./_lib/fun-blocks";
+import { highlightCode } from "./_lib/highlight/code-highlight";
 import type { FormatTweaks, H1LayoutType } from "./_types/formatter";
 
 export interface TemplateConfig {
@@ -1389,20 +1390,20 @@ export function renderArticle(
 
   customRenderer.code = function (token: Tokens.Code) {
     const rawCode = token.text;
-    const escapedCode = rawCode
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+    const lang = token.lang || undefined;
+    // 预览用 class 高亮；复制/同步前由 inlineHighlightHtml 转内联色
+    const highlightedCode = highlightCode(rawCode, lang);
+    const langLabel = lang
+      ? `<span style="float: right; font-size: 11px; color: #94a3b8; font-family: ui-sans-serif, system-ui, sans-serif; line-height: 12px;">${lang.replace(/[<>&"]/g, "")}</span>`
+      : "";
 
-    const macHeader = `<svg width="42" height="12" viewBox="0 0 42 12" xmlns="http://www.w3.org/2000/svg"><circle cx="6" cy="6" r="6" fill="#ff5f56"/><circle cx="21" cy="6" r="6" fill="#ffbd2e"/><circle cx="36" cy="6" r="6" fill="#27c93f"/></svg>`;
+    const macHeader = `<span data-preview-only="1" style="display: inline-block; vertical-align: middle;"><svg width="42" height="12" viewBox="0 0 42 12" xmlns="http://www.w3.org/2000/svg"><circle cx="6" cy="6" r="6" fill="#ff5f56"/><circle cx="21" cy="6" r="6" fill="#ffbd2e"/><circle cx="36" cy="6" r="6" fill="#27c93f"/></svg></span>${langLabel}`;
     const headerBg =
       template.codeHeaderStyle.match(/background-color:\s*([^;]+)/i)?.[1] || "#e2e8f0";
     const headerPadding = template.codeHeaderStyle.match(/padding:\s*([^;]+)/i)?.[1] || "8px 12px";
     const headerBorder = template.codeHeaderStyle.match(/border-bottom:\s*([^;]+)/i)?.[1] || "";
     const headerBorderStyle = headerBorder ? `border-bottom: ${headerBorder};` : "";
-    return `<section style="${template.codeContainerStyle}"><section style="background-color: ${headerBg}; padding: ${headerPadding}; ${headerBorderStyle}">${macHeader}</section><section style="padding: 0; margin: 0;"><pre style="${template.codeBlockStyle}"><code>${escapedCode}</code></pre></section></section>`;
+    return `<section style="${template.codeContainerStyle}"><section style="background-color: ${headerBg}; padding: ${headerPadding}; ${headerBorderStyle}">${macHeader}</section><section style="padding: 0; margin: 0;"><pre style="${template.codeBlockStyle}"><code class="hljs">${highlightedCode}</code></pre></section></section>`;
   };
 
   customRenderer.image = function (token: Tokens.Image) {

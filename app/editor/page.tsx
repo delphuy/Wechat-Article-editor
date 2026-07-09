@@ -40,6 +40,7 @@ import { useWordCount } from "../_hooks/use-word-count";
 import { useWorkspace } from "../_hooks/use-workspace";
 import { sampleText, uiStorageKeys } from "../_lib/formatter-constants";
 import { MODULE_SNIPPETS, type ModuleSnippetKey } from "../_lib/fun-blocks";
+import { inlineHighlightHtml } from "../_lib/highlight/code-highlight";
 import { replaceImageRefs } from "../_lib/images/image-protocol";
 import type { ActiveTab, FormatTweaks, PreviewMode } from "../_types/formatter";
 import { allTemplates, groupedTemplates, renderArticle } from "../template-engine";
@@ -312,7 +313,7 @@ export default function EditorPage() {
     return renderArticle(processedMarkdown, currentTemplate, formatTweaks);
   }, [processedMarkdown, currentTemplate, formatTweaks]);
 
-  /** 复制 / 同步：dataURL 版，禁止 blob: */
+  /** 复制 / 同步：dataURL 版，禁止 blob:；代码高亮转内联色并去掉预览装饰 */
   const buildExportHtml = useCallback(async () => {
     if (!inputText.trim()) return "";
 
@@ -327,7 +328,11 @@ export default function EditorPage() {
       });
     }
 
-    return renderArticle(md, currentTemplate, formatTweaks);
+    let html = renderArticle(md, currentTemplate, formatTweaks);
+    html = inlineHighlightHtml(html);
+    // 剥离预览专用装饰（如 macOS 三点）
+    html = html.replace(/<span[^>]*data-preview-only="1"[^>]*>[\s\S]*?<\/span>/gi, "");
+    return html;
   }, [inputText, imageLibrary.resolveForExport, imageMap, currentTemplate, formatTweaks]);
 
   const handleCopy = useCallback(async () => {

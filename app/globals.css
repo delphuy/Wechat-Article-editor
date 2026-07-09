@@ -375,3 +375,60 @@ body {
   border-radius: 8px;
   margin: 16px;
 }
+
+/* 预览区代码高亮 token（复制/同步前由 inlineHighlightHtml 转内联 color） */
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-section {
+  color: #c678dd;
+}
+
+.hljs-string,
+.hljs-addition,
+.hljs-attribute {
+  color: #98c379;
+}
+
+.hljs-title,
+.hljs-link {
+  color: #61afef;
+}
+
+.hljs-comment,
+.hljs-quote,
+.hljs-meta {
+  color: #7f848e;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-regexp,
+.hljs-attr {
+  color: #d19a66;
+}
+
+.hljs-built_in,
+.hljs-type {
+  color: #e6c07b;
+}
+
+.hljs-name,
+.hljs-tag,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-deletion {
+  color: #e06c75;
+}
+
+.hljs-symbol,
+.hljs-bullet {
+  color: #56b6c2;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 700;
+}

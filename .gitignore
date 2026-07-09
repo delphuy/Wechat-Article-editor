@@ -53,3 +53,5 @@ skills-lock.json
 # logs
 server-*.log
 *.log
+
+.worktrees/

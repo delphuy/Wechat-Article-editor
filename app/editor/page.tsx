@@ -1,7 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useMemo, useRef, useState, type ChangeEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from "react";
 import { AppFooter } from "../_components/app-footer";
 import { AppHeader } from "../_components/app-header";
 import { MarkdownEditorPane } from "../_components/markdown-editor-pane";
@@ -26,6 +33,7 @@ const WeChatSyncModal = dynamic(
 import { useAiFormat } from "../_hooks/use-ai-format";
 import { useAiSettings } from "../_hooks/use-ai-settings";
 import { useClipboardCopy } from "../_hooks/use-clipboard-copy";
+import { useImageLibrary } from "../_hooks/use-image-library";
 import { useMarkdownTools } from "../_hooks/use-markdown-tools";
 import { useScrollSync } from "../_hooks/use-scroll-sync";
 import { useTemplatePrefs } from "../_hooks/use-template-prefs";
@@ -36,6 +44,7 @@ import { useWordCount } from "../_hooks/use-word-count";
 import { useWorkspace } from "../_hooks/use-workspace";
 import { MODULE_SNIPPETS, type ModuleSnippetKey } from "../_lib/fun-blocks";
 import { sampleText } from "../_lib/formatter-constants";
+import { replaceImageRefs } from "../_lib/images/image-protocol";
 import type { ActiveTab, FormatTweaks } from "../_types/formatter";
 import { allTemplates, groupedTemplates, renderArticle } from "../template-engine";
 
@@ -55,14 +64,22 @@ const DEFAULT_FORMAT_TWEAKS: FormatTweaks = {
   h2Layout: "left",
 };
 
+/** 兼容旧会话 imageMap（img-数字 base64）的二次替换 */
+const LEGACY_IMAGE_REF_RE = /!\[(.*?)\]\(#(img-[\w-]+)\)/g;
+
 export default function EditorPage() {
   const [inputText, setInputText] = useState(sampleText);
   const [activeTab, setActiveTab] = useState<ActiveTab>("input");
   const [showImageModal, setShowImageModal] = useState(false);
   const [showWeChatModal, setShowWeChatModal] = useState(false);
+  /** 旧路径 fallback：未入库的会话内 base64 */
   const [imageMap, setImageMap] = useState<Map<string, string>>(new Map());
   const [imageUrl, setImageUrl] = useState("");
   const [imageDesc, setImageDesc] = useState("");
+  /** 预览：id → objectURL */
+  const [previewUrlMap, setPreviewUrlMap] = useState<Map<string, string>>(new Map());
+  /** 同步弹窗用 dataURL 导出 HTML，避免 blob: */
+  const [syncHtml, setSyncHtml] = useState("");
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -75,6 +92,7 @@ export default function EditorPage() {
   const wechatSettings = useWeChatSettings();
   const wordCount = useWordCount(inputText);
   const copyToClipboard = useClipboardCopy(showToast);
+  const imageLibrary = useImageLibrary();
   const { syncScroll, setSyncScroll, previewRef, handleInputScroll, handlePreviewScroll } =
     useScrollSync(inputRef);
 
@@ -113,6 +131,19 @@ export default function EditorPage() {
     [workspace.activePath, workspace.markDirty],
   );
 
+  const ingestImageFile = useCallback(
+    async (file: File, alt?: string) => {
+      try {
+        const { id } = await imageLibrary.ingestFile(file, alt);
+        return `![${alt || "图片"}](#${id})`;
+      } catch (e) {
+        showToast(e instanceof Error ? e.message : "图片处理失败", "error");
+        throw e;
+      }
+    },
+    [imageLibrary.ingestFile, showToast],
+  );
+
   const markdownTools = useMarkdownTools({
     inputText,
     setInputText: updateEditorText,
@@ -125,6 +156,8 @@ export default function EditorPage() {
     setImageUrl,
     setImageDesc,
     setShowImageModal,
+    ingestImageFile,
+    showToast,
   });
 
   const { isAiFormatting, handleAiFormat } = useAiFormat({
@@ -200,22 +233,77 @@ export default function EditorPage() {
   const currentTemplate =
     allTemplates.find((template) => template.id === currentTemplateId) || allTemplates[0];
 
-  const processedMarkdown = useMemo(() => {
-    return inputText.replace(/!\[(.*?)\]\(#(img-\d+)\)/g, (match, alt, imageId) => {
-      const base64 = imageMap.get(imageId);
-      return base64 ? `![${alt}](${base64})` : match;
-    });
-  }, [inputText, imageMap]);
+  // 预览：从 IDB / 缓存解析 objectURL
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const map = await imageLibrary.ensureResolved(inputText);
+        // 合并旧 imageMap 中的 base64，供尚未入库的短链预览
+        if (imageMap.size > 0) {
+          for (const [id, url] of imageMap) {
+            if (!map.has(id)) map.set(id, url);
+          }
+        }
+        if (!cancelled) setPreviewUrlMap(map);
+      } catch (e) {
+        console.error(e);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [inputText, imageLibrary.version, imageLibrary.ensureResolved, imageMap]);
 
-  /** 复制 / 同步用完整 HTML（趣味块导出为可横滑 / details 结构） */
-  const outputHtml = useMemo(() => {
+  const processedMarkdown = useMemo(
+    () => replaceImageRefs(inputText, previewUrlMap),
+    [inputText, previewUrlMap],
+  );
+
+  /** 预览用 HTML（可含 blob: objectURL） */
+  const previewHtml = useMemo(() => {
     if (!processedMarkdown.trim()) return "";
     return renderArticle(processedMarkdown, currentTemplate, formatTweaks);
   }, [processedMarkdown, currentTemplate, formatTweaks]);
 
-  const handleCopy = () => {
-    copyToClipboard(outputHtml);
-  };
+  /** 复制 / 同步：dataURL 版，禁止 blob: */
+  const buildExportHtml = useCallback(async () => {
+    if (!inputText.trim()) return "";
+
+    const exportMap = await imageLibrary.resolveForExport(inputText);
+    let md = replaceImageRefs(inputText, exportMap);
+
+    // 兼容旧 imageMap（会话内 base64，未写入 IDB）
+    if (imageMap.size > 0) {
+      md = md.replace(LEGACY_IMAGE_REF_RE, (match, alt: string, id: string) => {
+        const b64 = imageMap.get(id);
+        return b64 ? `![${alt}](${b64})` : match;
+      });
+    }
+
+    return renderArticle(md, currentTemplate, formatTweaks);
+  }, [inputText, imageLibrary.resolveForExport, imageMap, currentTemplate, formatTweaks]);
+
+  const handleCopy = useCallback(async () => {
+    try {
+      const html = await buildExportHtml();
+      await copyToClipboard(html);
+    } catch (e) {
+      console.error(e);
+      showToast(e instanceof Error ? e.message : "复制失败，请重试", "error");
+    }
+  }, [buildExportHtml, copyToClipboard, showToast]);
+
+  const openWeChatSync = useCallback(async () => {
+    try {
+      const html = await buildExportHtml();
+      setSyncHtml(html);
+      setShowWeChatModal(true);
+    } catch (e) {
+      console.error(e);
+      showToast(e instanceof Error ? e.message : "准备同步内容失败", "error");
+    }
+  }, [buildExportHtml, showToast]);
 
   return (
     <main className="min-h-screen flex flex-col neo-app-bg font-sans relative overflow-x-hidden">
@@ -266,7 +354,7 @@ export default function EditorPage() {
       <WeChatSyncModal
         open={showWeChatModal}
         onClose={() => setShowWeChatModal(false)}
-        html={outputHtml}
+        html={syncHtml}
         markdown={inputText}
         title={articleTitle}
         config={wechatSettings.wechatConfig}
@@ -278,9 +366,7 @@ export default function EditorPage() {
         <AppHeader
           isDarkMode={isDarkMode}
           toggleDarkMode={toggleDarkMode}
-          onShowWeChatSync={() => {
-            setShowWeChatModal(true);
-          }}
+          onShowWeChatSync={openWeChatSync}
           onCopy={handleCopy}
           onSave={workspace.rootName ? workspace.saveCurrent : undefined}
           canSave={Boolean(workspace.activePath)}
@@ -339,7 +425,7 @@ export default function EditorPage() {
               activeTab={activeTab}
               previewRef={previewRef}
               onPreviewScroll={handlePreviewScroll}
-              outputHtml={outputHtml}
+              outputHtml={previewHtml}
             />
 
             <SettingsPane

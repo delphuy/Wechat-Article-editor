@@ -1,11 +1,14 @@
 import { useCallback } from "react";
 import type React from "react";
 
+type ToastType = "success" | "error";
+
 type UseMarkdownToolsParams = {
   inputText: string;
   setInputText: React.Dispatch<React.SetStateAction<string>>;
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
+  /** 旧路径：会话内 base64 计数；有 ingestImageFile 时可不依赖 */
   imageCounterRef: React.MutableRefObject<number>;
   setImageMap: React.Dispatch<React.SetStateAction<Map<string, string>>>;
   imageUrl: string;
@@ -13,7 +16,32 @@ type UseMarkdownToolsParams = {
   setImageUrl: React.Dispatch<React.SetStateAction<string>>;
   setImageDesc: React.Dispatch<React.SetStateAction<string>>;
   setShowImageModal: React.Dispatch<React.SetStateAction<boolean>>;
+  /**
+   * 新路径：入库并返回 markdown 短链片段，如 `![alt](#img-...)`
+   * 或带换行的片段；失败时应 throw（调用方可 toast）
+   */
+  ingestImageFile?: (file: File, alt?: string) => Promise<string>;
+  showToast?: (msg: string, type?: ToastType) => void;
 };
+
+function insertAtSelection(
+  textarea: HTMLTextAreaElement | null,
+  setInputText: React.Dispatch<React.SetStateAction<string>>,
+  start: number,
+  end: number,
+  scrollTop: number,
+  snippet: string,
+) {
+  setInputText((prev) => prev.substring(0, start) + snippet + prev.substring(end));
+
+  setTimeout(() => {
+    const el = textarea ?? null;
+    if (!el) return;
+    el.focus();
+    el.scrollTop = scrollTop;
+    el.setSelectionRange(start + snippet.length, start + snippet.length);
+  }, 0);
+}
 
 export function useMarkdownTools({
   inputText,
@@ -27,6 +55,8 @@ export function useMarkdownTools({
   setImageUrl,
   setImageDesc,
   setShowImageModal,
+  ingestImageFile,
+  showToast,
 }: UseMarkdownToolsParams) {
   const insertMarkdown = useCallback(
     (prefix: string, suffix: string = prefix, placeholder: string = "") => {
@@ -196,19 +226,33 @@ export function useMarkdownTools({
   }, [fileInputRef]);
 
   const handleFileChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
+      e.target.value = "";
       if (!file) return;
 
       const textarea = inputRef.current;
       const scrollTop = textarea?.scrollTop ?? 0;
       const start = textarea?.selectionStart ?? 0;
+      const end = textarea?.selectionEnd ?? start;
+      const desc = imageDesc || "图片";
 
+      if (ingestImageFile) {
+        try {
+          const imageMarkdown = await ingestImageFile(file, desc);
+          insertAtSelection(inputRef.current, setInputText, start, end, scrollTop, imageMarkdown);
+          setShowImageModal(false);
+        } catch {
+          // 调用方（page.ingestImageFile）已负责 toast
+        }
+        return;
+      }
+
+      // 旧路径：FileReader → base64 imageMap
       const reader = new FileReader();
       reader.onload = (event) => {
         const base64 = event.target?.result as string;
         const imageId = `img-${++imageCounterRef.current}`;
-        const desc = imageDesc || "图片";
 
         setImageMap((prev) => {
           const newMap = new Map(prev);
@@ -216,30 +260,25 @@ export function useMarkdownTools({
           return newMap;
         });
 
-        const currentTextarea = inputRef.current;
-        if (currentTextarea) {
-          const currentEnd = currentTextarea.selectionEnd ?? start;
-          const imageMarkdown = `![${desc}](#${imageId})`;
-          const newText =
-            inputText.substring(0, start) + imageMarkdown + inputText.substring(currentEnd);
-
-          setInputText(newText);
-
-          setTimeout(() => {
-            currentTextarea.focus();
-            currentTextarea.scrollTop = scrollTop;
-            currentTextarea.setSelectionRange(
-              start + imageMarkdown.length,
-              start + imageMarkdown.length,
-            );
-          }, 0);
-        }
-
+        const imageMarkdown = `![${desc}](#${imageId})`;
+        insertAtSelection(inputRef.current, setInputText, start, end, scrollTop, imageMarkdown);
         setShowImageModal(false);
+      };
+      reader.onerror = () => {
+        showToast?.("图片读取失败", "error");
       };
       reader.readAsDataURL(file);
     },
-    [imageCounterRef, imageDesc, inputRef, inputText, setImageMap, setInputText, setShowImageModal],
+    [
+      imageCounterRef,
+      imageDesc,
+      ingestImageFile,
+      inputRef,
+      setImageMap,
+      setInputText,
+      setShowImageModal,
+      showToast,
+    ],
   );
 
   const handleOnlineImage = useCallback(() => {
@@ -273,49 +312,51 @@ export function useMarkdownTools({
 
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
-        if (item.type.indexOf("image") !== -1) {
-          e.preventDefault();
-          const file = item.getAsFile();
-          if (!file) continue;
+        if (item.type.indexOf("image") === -1) continue;
 
-          const reader = new FileReader();
-          reader.onload = (event) => {
-            const base64 = event.target?.result as string;
-            const imageId = `img-${++imageCounterRef.current}`;
+        e.preventDefault();
+        const file = item.getAsFile();
+        if (!file) continue;
 
-            setImageMap((prev) => {
-              const newMap = new Map(prev);
-              newMap.set(imageId, base64);
-              return newMap;
-            });
+        const textarea = inputRef.current;
+        const scrollTop = textarea?.scrollTop ?? 0;
+        const start = textarea?.selectionStart ?? 0;
+        const end = textarea?.selectionEnd ?? start;
 
-            const textarea = inputRef.current;
-            if (textarea) {
-              const scrollTop = textarea.scrollTop;
-              const start = textarea.selectionStart;
-              const end = textarea.selectionEnd;
-              const imageMarkdown = `\n![图片](#${imageId})\n`;
-
-              setInputText(
-                (prev) => prev.substring(0, start) + imageMarkdown + prev.substring(end),
-              );
-
-              setTimeout(() => {
-                textarea.focus();
-                textarea.scrollTop = scrollTop;
-                textarea.setSelectionRange(
-                  start + imageMarkdown.length,
-                  start + imageMarkdown.length,
-                );
-              }, 0);
-            }
-          };
-          reader.readAsDataURL(file);
+        if (ingestImageFile) {
+          try {
+            const snippet = await ingestImageFile(file, "图片");
+            const imageMarkdown = snippet.includes("\n") ? snippet : `\n${snippet}\n`;
+            insertAtSelection(inputRef.current, setInputText, start, end, scrollTop, imageMarkdown);
+          } catch {
+            // 调用方（page.ingestImageFile）已负责 toast
+          }
           break;
         }
+
+        // 旧路径：FileReader → base64 imageMap
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const base64 = event.target?.result as string;
+          const imageId = `img-${++imageCounterRef.current}`;
+
+          setImageMap((prev) => {
+            const newMap = new Map(prev);
+            newMap.set(imageId, base64);
+            return newMap;
+          });
+
+          const imageMarkdown = `\n![图片](#${imageId})\n`;
+          insertAtSelection(inputRef.current, setInputText, start, end, scrollTop, imageMarkdown);
+        };
+        reader.onerror = () => {
+          showToast?.("图片读取失败", "error");
+        };
+        reader.readAsDataURL(file);
+        break;
       }
     },
-    [imageCounterRef, inputRef, setImageMap, setInputText],
+    [imageCounterRef, ingestImageFile, inputRef, setImageMap, setInputText, showToast],
   );
 
   return {

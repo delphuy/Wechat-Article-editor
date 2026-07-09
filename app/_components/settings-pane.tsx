@@ -6,6 +6,7 @@ import {
   RotateCcw,
   SlidersHorizontal,
   Sparkles,
+  Trash2,
 } from "lucide-react";
 import type React from "react";
 import { useRef, useState } from "react";
@@ -75,6 +76,7 @@ type SettingsPaneProps = {
   onResetFormatTweaks: () => void;
   syncScroll: boolean;
   setSyncScroll: React.Dispatch<React.SetStateAction<boolean>>;
+  onClearImageCache?: () => void | Promise<void>;
 };
 
 export function SettingsPane({
@@ -90,6 +92,7 @@ export function SettingsPane({
   onResetFormatTweaks,
   syncScroll,
   setSyncScroll,
+  onClearImageCache,
 }: SettingsPaneProps) {
   const [isTemplatesOpen, setIsTemplatesOpen] = useState(true);
   const [isTweaksOpen, setIsTweaksOpen] = useState(false);
@@ -477,6 +480,32 @@ export function SettingsPane({
                 unit="px"
                 onChange={(value) => updateFormatTweaks("imageRadius", value)}
               />
+
+              {onClearImageCache && (
+                <div className="border border-(--neo-line) rounded-md bg-(--neo-section-header) p-2 space-y-1.5">
+                  <div className="text-xs font-medium text-(--neo-ink)">存储</div>
+                  <p className="text-[11px] neo-text-muted leading-relaxed">
+                    图片存在本机浏览器，清除后短链将无法预览。
+                  </p>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (
+                        !window.confirm(
+                          "确定清除本地图片缓存？清除后文章中的本地图片短链将无法预览。",
+                        )
+                      ) {
+                        return;
+                      }
+                      await onClearImageCache();
+                    }}
+                    className="neo-button w-full flex items-center justify-center gap-1.5 px-2 py-1.5 text-[11px] font-medium"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    清除本地图片缓存
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         )}

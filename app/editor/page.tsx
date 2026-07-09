@@ -441,6 +441,11 @@ export default function EditorPage() {
               onResetFormatTweaks={resetFormatTweaks}
               syncScroll={syncScroll}
               setSyncScroll={setSyncScroll}
+              onClearImageCache={async () => {
+                await imageLibrary.clearAll();
+                setPreviewUrlMap(new Map());
+                showToast("已清除本地图片缓存");
+              }}
             />
           </div>
         </div>

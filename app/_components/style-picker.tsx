@@ -56,8 +56,17 @@ export function StylePicker({
   }, [allTemplates]);
 
   const chips = useMemo(
-    () => [...SPECIAL_CHIPS, ...groupedTemplates.map((g) => ({ id: g.id, name: g.name }))],
-    [groupedTemplates],
+    () =>
+      SPECIAL_CHIPS.map((chip) => {
+        if (chip.id === "favorites") {
+          return { ...chip, name: `收藏${favorites.length ? ` (${favorites.length})` : ""}` };
+        }
+        if (chip.id === "recent") {
+          return { ...chip, name: `最近${recent.length ? ` (${recent.length})` : ""}` };
+        }
+        return chip;
+      }).concat(groupedTemplates.map((g) => ({ id: g.id, name: g.name }))),
+    [favorites.length, recent.length, groupedTemplates],
   );
 
   const visibleTemplates = useMemo(() => {
@@ -79,14 +88,13 @@ export function StylePicker({
 
   const emptyMessage =
     currentCategory === "favorites"
-      ? "还没有收藏皮肤，点卡片星标即可收藏"
+      ? "还没有收藏皮肤，点卡片右上角 ★ 即可收藏"
       : currentCategory === "recent"
         ? "最近使用的皮肤会显示在这里"
         : "该分类暂无皮肤";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
-      {/* 分类条：独立横向滚动，保留可见滚动条便于桌面拖动 */}
       <div
         className="shrink-0 overflow-x-auto overscroll-x-contain custom-scrollbar pb-0.5"
         style={{ WebkitOverflowScrolling: "touch" }}
@@ -107,7 +115,6 @@ export function StylePicker({
         </div>
       </div>
 
-      {/* 卡片列表：独立纵向滚动，避免与外层嵌套抢滚轮 */}
       <div
         className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain custom-scrollbar pr-0.5"
         style={{ WebkitOverflowScrolling: "touch" }}
@@ -133,7 +140,7 @@ export function StylePicker({
                   <button
                     type="button"
                     onClick={() => onSelectTemplate(template.id)}
-                    className="flex w-full flex-col gap-1 text-left"
+                    className="flex w-full flex-col gap-1 pr-7 text-left"
                   >
                     <div className="flex h-3 w-full overflow-hidden rounded-sm border border-(--neo-line)">
                       {(["bg", "heading", "accent"] as const).map((slot, i) => (
@@ -145,37 +152,53 @@ export function StylePicker({
                       ))}
                     </div>
 
-                    <div className="flex w-full items-start justify-between gap-1 pr-5">
-                      <span className="truncate text-[12px] font-medium leading-tight text-(--neo-ink)">
-                        {template.name}
-                      </span>
-                    </div>
+                    <span className="truncate text-[12px] font-medium leading-tight text-(--neo-ink)">
+                      {template.name}
+                    </span>
 
                     <p className="line-clamp-2 text-[10px] leading-snug neo-text-muted">
                       {template.desc}
                     </p>
                   </button>
 
+                  {/* 收藏：独立命中区 + 内联 fill，避免 Tailwind 任意属性 fill 不生效 */}
                   <button
                     type="button"
-                    title={favorited ? "取消收藏" : "收藏"}
+                    title={favorited ? "取消收藏" : "收藏此皮肤"}
+                    aria-label={favorited ? "取消收藏" : "收藏此皮肤"}
+                    aria-pressed={favorited}
                     onClick={(e) => {
+                      e.preventDefault();
                       e.stopPropagation();
                       onToggleFavorite(template.id);
                     }}
-                    className="absolute top-1.5 right-1.5 shrink-0 rounded p-0.5 hover:bg-(--neo-accent-soft)"
+                    onMouseDown={(e) => {
+                      // 防止 mousedown 先触发父级选中/失焦逻辑
+                      e.stopPropagation();
+                    }}
+                    className="absolute top-1 right-1 z-20 flex h-7 w-7 items-center justify-center rounded-md border border-(--neo-line) bg-(--neo-surface) shadow-sm hover:bg-(--neo-accent-soft)"
                   >
                     <Star
-                      className={`h-3.5 w-3.5 ${
+                      className="h-3.5 w-3.5"
+                      strokeWidth={2}
+                      style={
                         favorited
-                          ? "fill-(--neo-accent) text-(--neo-accent)"
-                          : "text-(--neo-muted)"
-                      }`}
+                          ? {
+                              fill: "var(--neo-accent)",
+                              color: "var(--neo-accent)",
+                              stroke: "var(--neo-accent)",
+                            }
+                          : {
+                              fill: "transparent",
+                              color: "var(--neo-muted)",
+                              stroke: "var(--neo-muted)",
+                            }
+                      }
                     />
                   </button>
 
                   {selected && (
-                    <div className="absolute -top-1.5 -left-1.5 rounded-full bg-(--neo-accent) p-0.5 text-white">
+                    <div className="pointer-events-none absolute -top-1.5 -left-1.5 z-10 rounded-full bg-(--neo-accent) p-0.5 text-white">
                       <Check className="h-2.5 w-2.5" strokeWidth={3} />
                     </div>
                   )}

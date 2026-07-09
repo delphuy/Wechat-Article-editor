@@ -9,7 +9,7 @@ import {
   Loader2,
   Save,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ActiveTab } from "../_types/formatter";
 import type { WorkspaceMdFile } from "../_lib/fs-access";
 
@@ -29,9 +29,11 @@ type WorkspacePaneProps = {
   onSave: () => void;
 };
 
+const LEAVE_COLLAPSE_MS = 280;
+
 /**
- * 默认收缩为窄轨，点击展开；焦点离开面板后自动收起，少占编辑区宽度。
- * 移动端「文件」Tab 始终展开全宽。
+ * 桌面端：默认窄轨；悬停/点击展开；鼠标离开或点击外侧自动收起。
+ * 移动端「文件」Tab：始终全宽展开。
  */
 export function WorkspacePane({
   activeTab,
@@ -50,69 +52,73 @@ export function WorkspacePane({
 }: WorkspacePaneProps) {
   const [expanded, setExpanded] = useState(false);
   const paneRef = useRef<HTMLDivElement>(null);
-  const collapseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const clearCollapseTimer = useCallback(() => {
-    if (collapseTimerRef.current) {
-      clearTimeout(collapseTimerRef.current);
-      collapseTimerRef.current = null;
+  const clearLeaveTimer = useCallback(() => {
+    if (leaveTimerRef.current) {
+      clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
     }
   }, []);
 
+  const collapse = useCallback(() => {
+    clearLeaveTimer();
+    setExpanded(false);
+  }, [clearLeaveTimer]);
+
+  const expand = useCallback(() => {
+    clearLeaveTimer();
+    setExpanded(true);
+  }, [clearLeaveTimer]);
+
   const scheduleCollapse = useCallback(() => {
-    clearCollapseTimer();
-    collapseTimerRef.current = setTimeout(() => {
-      const root = paneRef.current;
-      if (!root) {
-        setExpanded(false);
-        return;
-      }
-      // 焦点仍在面板内则不收起
-      if (root.contains(document.activeElement)) return;
+    clearLeaveTimer();
+    leaveTimerRef.current = setTimeout(() => {
       setExpanded(false);
-    }, 180);
-  }, [clearCollapseTimer]);
+      leaveTimerRef.current = null;
+    }, LEAVE_COLLAPSE_MS);
+  }, [clearLeaveTimer]);
 
-  useEffect(() => () => clearCollapseTimer(), [clearCollapseTimer]);
+  useEffect(() => () => clearLeaveTimer(), [clearLeaveTimer]);
 
-  // 移动端文件 Tab 强制展开
+  // 点击面板外 → 收起（不依赖 focus，比 blur 更可靠）
+  useEffect(() => {
+    if (!expanded) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const root = paneRef.current;
+      if (!root) return;
+      if (event.target instanceof Node && root.contains(event.target)) return;
+      collapse();
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    return () => document.removeEventListener("pointerdown", onPointerDown, true);
+  }, [expanded, collapse]);
+
   const forceExpanded = activeTab === "files";
   const isOpen = forceExpanded || expanded;
-
-  const handleFocusWithin = () => {
-    clearCollapseTimer();
-    setExpanded(true);
-  };
-
-  const handleBlurWithin = (e: FocusEvent<HTMLDivElement>) => {
-    const next = e.relatedTarget as Node | null;
-    if (next && paneRef.current?.contains(next)) return;
-    scheduleCollapse();
-  };
 
   return (
     <div
       ref={paneRef}
-      tabIndex={-1}
-      onFocus={handleFocusWithin}
-      onBlur={handleBlurWithin}
+      onMouseEnter={() => {
+        if (forceExpanded) return;
+        expand();
+      }}
+      onMouseLeave={() => {
+        if (forceExpanded) return;
+        scheduleCollapse();
+      }}
       className={`flex-col neo-panel overflow-hidden shrink-0 transition-[width] duration-200 ease-out ${
         activeTab === "files" ? "flex w-full" : "hidden md:flex"
-      } ${
-        activeTab === "files"
-          ? ""
-          : isOpen
-            ? "md:w-52 lg:w-[240px]"
-            : "md:w-11"
-      }`}
-      title={isOpen ? undefined : "点击展开工作区"}
+      } ${activeTab === "files" ? "" : isOpen ? "md:w-52 lg:w-[240px]" : "md:w-11"}`}
+      title={isOpen ? undefined : "悬停或点击展开工作区"}
     >
-      {/* 收缩轨：仅桌面 */}
+      {/* 收缩轨 */}
       {!forceExpanded && !isOpen && (
         <div className="hidden h-full flex-col items-center gap-2 py-2 md:flex">
           <button
             type="button"
-            onClick={() => setExpanded(true)}
+            onClick={expand}
             className="neo-button neo-button-ghost flex h-8 w-8 items-center justify-center p-0"
             title="展开工作区"
             aria-label="展开工作区"
@@ -122,7 +128,7 @@ export function WorkspacePane({
           <button
             type="button"
             onClick={() => {
-              setExpanded(true);
+              expand();
               onOpenFolder();
             }}
             disabled={isBusy}
@@ -139,7 +145,7 @@ export function WorkspacePane({
             <button
               type="button"
               onClick={() => {
-                setExpanded(true);
+                expand();
                 onSave();
               }}
               disabled={!activePath || isBusy}
@@ -176,7 +182,7 @@ export function WorkspacePane({
             {!forceExpanded && (
               <button
                 type="button"
-                onClick={() => setExpanded(false)}
+                onClick={collapse}
                 className="neo-button neo-button-ghost hidden p-1 md:flex"
                 title="收起工作区"
                 aria-label="收起工作区"

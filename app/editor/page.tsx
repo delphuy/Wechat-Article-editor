@@ -121,6 +121,16 @@ export default function EditorPage() {
 
   const { favorites, recent, toggleFavorite, pushRecent } = useStyleFavorites();
 
+  const handleToggleFavorite = useCallback(
+    (id: string) => {
+      const wasFav = favorites.includes(id);
+      toggleFavorite(id);
+      const name = allTemplates.find((t) => t.id === id)?.name ?? "皮肤";
+      showToast(wasFav ? `已取消收藏「${name}」` : `已收藏「${name}」`);
+    },
+    [favorites, showToast, toggleFavorite],
+  );
+
   const handleSelectTemplate = useCallback(
     (id: string) => {
       const template = allTemplates.find((item) => item.id === id);
@@ -562,7 +572,7 @@ export default function EditorPage() {
                 onSmartPasteEnabledChange={onSmartPasteEnabledChange}
                 favorites={favorites}
                 recent={recent}
-                onToggleFavorite={toggleFavorite}
+                onToggleFavorite={handleToggleFavorite}
                 onSelectTemplate={handleSelectTemplate}
                 onClearImageCache={async () => {
                   await imageLibrary.clearAll();

@@ -1,5 +1,12 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import packageJson from "./package.json";
+
+/**
+ * Worktree 内开发时，上级目录还有 package-lock，Turbopack 会误选父根。
+ * 用配置文件所在目录作为 root（不要用 process.cwd()，某些环境下会卡编译）。
+ */
+const packageRoot = path.resolve(__dirname);
 
 const nextConfig: NextConfig = {
   // 关闭开发态右下角 Next.js Dev Tools 指示器（错误浮层仍会显示）
@@ -9,9 +16,8 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_APP_VERSION: packageJson.version,
   },
-  // 锁定 Turbopack 根为当前工程（npm run 时的 cwd），消除 worktree 多 lockfile 告警
   turbopack: {
-    root: process.cwd(),
+    root: packageRoot,
   },
 };
 

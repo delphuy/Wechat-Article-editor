@@ -17,12 +17,12 @@
 
 ## 桌面端安装包（Windows / macOS / Linux）
 
-最新发布：[v1.0.3](https://github.com/delphuy/Wechat-Article-editor/releases/tag/v1.0.3)
+最新发布：[v1.1.0](https://github.com/delphuy/Wechat-Article-editor/releases/tag/v1.1.0)
 
 | 平台 | 产物 | 下载 |
 |------|------|------|
-| Windows x64 | `Wechat-Article-editor-1.0.3-win-x64-setup.exe`、`...-portable.exe` | [Windows](https://github.com/delphuy/Wechat-Article-editor/releases/download/v1.0.3/Wechat-Article-editor-1.0.3-win-x64-setup.exe) |
-| Linux x64 | `Wechat-Article-editor-1.0.0-linux-x64.tar.gz`、`...-linux-x64.zip` | [Linux](https://github.com/delphuy/Wechat-Article-editor/releases/download/v1.0.3/Wechat-Article-editor-1.0.0-linux-x64.tar.gz) |
+| Windows x64 | `Wechat-Article-editor-1.1.0-win-x64-setup.exe`、`...-portable.exe` | [Windows](https://github.com/delphuy/Wechat-Article-editor/releases/download/v1.1.0/Wechat-Article-editor-1.1.0-win-x64-setup.exe) |
+| Linux x64 | `Wechat-Article-editor-1.0.3-linux-x64.tar.gz`、`...-linux-x64.zip` | [Linux](https://github.com/delphuy/Wechat-Article-editor/releases/download/v1.1.0/Wechat-Article-editor-1.0.3-linux-x64.tar.gz) |
 | macOS | 暂未提供 | — |
 
 > macOS 安装包需要从 macOS 环境编译，尚未提供；欢迎有条件的朋友帮忙出包（PR）。

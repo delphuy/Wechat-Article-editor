@@ -43,3 +43,7 @@ export type WordCount = {
   lines: number;
   readTime: number;
 };
+
+export type PreviewMode = "phone" | "wide";
+export type WorkspaceMode = "compose" | "cover";
+

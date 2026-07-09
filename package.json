@@ -11,6 +11,8 @@
     "start": "next start",
     "lint": "biome lint .",
     "format": "biome format --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "desktop:dev": "electron .",
     "desktop:prepare": "node scripts/prepare-desktop.mjs",
     "desktop:pack": "node scripts/build-desktop.mjs",
@@ -24,12 +26,15 @@
     "@ai-sdk/openai": "^3.0.53",
     "ai": "^6.0.168",
     "axios": "^1.16.0",
+    "highlight.js": "^11.11.1",
+    "html-to-image": "^1.11.13",
     "lucide-react": "^1.11.0",
     "marked": "^17.0.4",
     "next": "16.2.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "sharp": "^0.34.5"
+    "sharp": "^0.34.5",
+    "turndown": "^7.2.4"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.13",
@@ -38,10 +43,12 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/turndown": "^5.0.6",
     "electron": "^37.2.0",
     "electron-builder": "^26.0.12",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.10"
   },
   "build": {
     "appId": "com.wechatarticle.editor",
@@ -127,23 +134,33 @@
       "target": [
         {
           "target": "AppImage",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "deb",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "rpm",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "tar.gz",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "zip",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "public/logo.png",

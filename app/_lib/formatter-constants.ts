@@ -68,7 +68,17 @@ export const uiStorageKeys = {
   templateId: "wechat-article-editor-template-id",
   category: "wechat-article-editor-category",
   formatTweaks: "wechat-article-editor-format-tweaks",
+  previewMode: "wechat-article-editor-preview-mode",
+  styleFavorites: "wechat-article-editor-style-favorites",
+  styleRecent: "wechat-article-editor-style-recent",
+  coverConfig: "wechat-article-editor-cover-config",
+  smartPaste: "wechat-article-editor-smart-paste",
 } as const;
+
+/** 对外文案与校验用的模板总数（与 allTemplates.length 保持一致） */
+export const TEMPLATE_COUNT = 21;
+export const TEMPLATE_CATEGORY_COUNT = 5;
+
 
 export const openRouterConfig = {
   baseUrl: "https://openrouter.ai/api/v1",

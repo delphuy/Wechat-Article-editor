@@ -76,20 +76,19 @@ export function ResizeHandle({
   );
 
   return (
-    <div
-      role="button"
+    <button
+      type="button"
       aria-label={label}
       title={label}
-      tabIndex={0}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onDoubleClick={() => onReset?.()}
       onKeyDown={onKeyDown}
-      className="group relative z-30 hidden w-2 shrink-0 cursor-col-resize touch-none items-stretch outline-none md:flex focus-visible:ring-2 focus-visible:ring-(--neo-accent)"
+      className="group relative z-30 hidden w-2 shrink-0 cursor-col-resize touch-none items-stretch border-0 bg-transparent p-0 outline-none md:flex focus-visible:ring-2 focus-visible:ring-(--neo-accent)"
     >
-      <div className="mx-auto my-3 w-0.5 rounded-full bg-(--neo-line) transition-colors group-hover:bg-(--neo-accent) group-active:bg-(--neo-accent) group-focus-visible:bg-(--neo-accent)" />
-    </div>
+      <span className="mx-auto my-3 w-0.5 rounded-full bg-(--neo-line) transition-colors group-hover:bg-(--neo-accent) group-active:bg-(--neo-accent) group-focus-visible:bg-(--neo-accent)" />
+    </button>
   );
 }

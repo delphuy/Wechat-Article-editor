@@ -23,10 +23,15 @@ const WeChatSyncModal = dynamic(
   () => import("../_components/wechat-sync-modal").then((m) => m.WeChatSyncModal),
   { ssr: false },
 );
+const CoverWorkspace = dynamic(
+  () => import("../_components/cover/cover-workspace").then((m) => m.CoverWorkspace),
+  { ssr: false },
+);
 
 import { useAiFormat } from "../_hooks/use-ai-format";
 import { useAiSettings } from "../_hooks/use-ai-settings";
 import { useClipboardCopy } from "../_hooks/use-clipboard-copy";
+import { useCoverState } from "../_hooks/use-cover-state";
 import { useImageLibrary } from "../_hooks/use-image-library";
 import { useMarkdownTools } from "../_hooks/use-markdown-tools";
 import { useScrollSync } from "../_hooks/use-scroll-sync";
@@ -42,7 +47,7 @@ import { sampleText, uiStorageKeys } from "../_lib/formatter-constants";
 import { MODULE_SNIPPETS, type ModuleSnippetKey } from "../_lib/fun-blocks";
 import { inlineHighlightHtml } from "../_lib/highlight/code-highlight";
 import { replaceImageRefs } from "../_lib/images/image-protocol";
-import type { ActiveTab, FormatTweaks, PreviewMode } from "../_types/formatter";
+import type { ActiveTab, FormatTweaks, PreviewMode, WorkspaceMode } from "../_types/formatter";
 import { allTemplates, groupedTemplates, renderArticle } from "../template-engine";
 
 const DEFAULT_FORMAT_TWEAKS: FormatTweaks = {
@@ -72,6 +77,7 @@ export default function EditorPage() {
   const [smartPasteEnabled, setSmartPasteEnabled] = useState(true);
   const [showImageModal, setShowImageModal] = useState(false);
   const [showWeChatModal, setShowWeChatModal] = useState(false);
+  const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("compose");
   /** 旧路径 fallback：未入库的会话内 base64 */
   const [imageMap, setImageMap] = useState<Map<string, string>>(new Map());
   const [imageUrl, setImageUrl] = useState("");
@@ -93,6 +99,7 @@ export default function EditorPage() {
   const wordCount = useWordCount(inputText);
   const copyToClipboard = useClipboardCopy(showToast);
   const imageLibrary = useImageLibrary();
+  const cover = useCoverState();
   const { syncScroll, setSyncScroll, previewRef, handleInputScroll, handlePreviewScroll } =
     useScrollSync(inputRef);
 
@@ -138,6 +145,21 @@ export default function EditorPage() {
     const match = inputText.match(/^#\s+(.+)$/m);
     return match ? match[1].trim() : "";
   }, [inputText]);
+
+  const handleWorkspaceModeChange = useCallback(
+    (mode: WorkspaceMode) => {
+      setWorkspaceMode(mode);
+      if (mode === "cover") {
+        cover.ensureTitleFromArticle(articleTitle);
+      }
+    },
+    [articleTitle, cover.ensureTitleFromArticle],
+  );
+
+  const handleUseCoverForSync = useCallback(async () => {
+    setWorkspaceMode("compose");
+    showToast("封面已导出，可用于草稿同步");
+  }, [showToast]);
 
   useEffect(() => {
     const saved = localStorage.getItem(uiStorageKeys.previewMode);
@@ -442,87 +464,98 @@ export default function EditorPage() {
           articleTitle={articleTitle}
           wordCount={wordCount}
           onCopyTitle={handleCopyTitle}
+          workspaceMode={workspaceMode}
+          onWorkspaceModeChange={handleWorkspaceModeChange}
         />
 
         <div className="flex-1 w-full mx-auto p-1.5 sm:p-2 overflow-hidden">
-          <div className="flex flex-col md:flex-row gap-1.5 sm:gap-2 h-full">
-            <WorkspacePane
-              activeTab={activeTab}
-              supported={workspace.supported}
-              rootName={workspace.rootName}
-              files={workspace.files}
-              activePath={workspace.activePath}
-              dirty={workspace.dirty}
-              isBusy={workspace.isBusy}
-              lastSavedAt={workspace.lastSavedAt}
-              lastVersionPath={workspace.lastVersionPath}
-              onOpenFolder={workspace.openFolder}
-              onCloseFolder={workspace.closeFolder}
-              onSelectFile={workspace.selectFile}
-              onSave={workspace.saveCurrent}
+          {workspaceMode === "cover" ? (
+            <CoverWorkspace
+              cover={cover}
+              articleTitle={articleTitle}
+              onUseForSync={handleUseCoverForSync}
+              showToast={showToast}
             />
+          ) : (
+            <div className="flex flex-col md:flex-row gap-1.5 sm:gap-2 h-full">
+              <WorkspacePane
+                activeTab={activeTab}
+                supported={workspace.supported}
+                rootName={workspace.rootName}
+                files={workspace.files}
+                activePath={workspace.activePath}
+                dirty={workspace.dirty}
+                isBusy={workspace.isBusy}
+                lastSavedAt={workspace.lastSavedAt}
+                lastVersionPath={workspace.lastVersionPath}
+                onOpenFolder={workspace.openFolder}
+                onCloseFolder={workspace.closeFolder}
+                onSelectFile={workspace.selectFile}
+                onSave={workspace.saveCurrent}
+              />
 
-            <MarkdownEditorPane
-              activeTab={activeTab}
-              inputText={inputText}
-              setInputText={updateEditorText}
-              inputRef={inputRef}
-              onInputScroll={handleInputScroll}
-              onPaste={handleSmartPaste}
-              wordCount={wordCount}
-              insertMarkdown={markdownTools.insertMarkdown}
-              insertHeading={markdownTools.insertHeading}
-              insertList={markdownTools.insertList}
-              insertTable={markdownTools.insertTable}
-              insertHighlight={markdownTools.insertHighlight}
-              insertSuperscript={markdownTools.insertSuperscript}
-              insertSubscript={markdownTools.insertSubscript}
-              insertCodeBlock={markdownTools.insertCodeBlock}
-              insertLink={markdownTools.insertLink}
-              insertImage={markdownTools.insertImage}
-              onAiFormat={handleAiFormat}
-              isAiFormatting={isAiFormatting}
-              onOpenAiConfig={() => aiSettings.setShowAiConfigModal(true)}
-              onRestoreSample={() => updateEditorText(sampleText)}
-              onImportMarkdown={handleImportMarkdown}
-              onInsertModule={handleInsertModule}
-            />
+              <MarkdownEditorPane
+                activeTab={activeTab}
+                inputText={inputText}
+                setInputText={updateEditorText}
+                inputRef={inputRef}
+                onInputScroll={handleInputScroll}
+                onPaste={handleSmartPaste}
+                wordCount={wordCount}
+                insertMarkdown={markdownTools.insertMarkdown}
+                insertHeading={markdownTools.insertHeading}
+                insertList={markdownTools.insertList}
+                insertTable={markdownTools.insertTable}
+                insertHighlight={markdownTools.insertHighlight}
+                insertSuperscript={markdownTools.insertSuperscript}
+                insertSubscript={markdownTools.insertSubscript}
+                insertCodeBlock={markdownTools.insertCodeBlock}
+                insertLink={markdownTools.insertLink}
+                insertImage={markdownTools.insertImage}
+                onAiFormat={handleAiFormat}
+                isAiFormatting={isAiFormatting}
+                onOpenAiConfig={() => aiSettings.setShowAiConfigModal(true)}
+                onRestoreSample={() => updateEditorText(sampleText)}
+                onImportMarkdown={handleImportMarkdown}
+                onInsertModule={handleInsertModule}
+              />
 
-            <PreviewPane
-              activeTab={activeTab}
-              previewRef={previewRef}
-              onPreviewScroll={handlePreviewScroll}
-              outputHtml={previewHtml}
-              previewMode={previewMode}
-              onPreviewModeChange={updatePreviewMode}
-            />
+              <PreviewPane
+                activeTab={activeTab}
+                previewRef={previewRef}
+                onPreviewScroll={handlePreviewScroll}
+                outputHtml={previewHtml}
+                previewMode={previewMode}
+                onPreviewModeChange={updatePreviewMode}
+              />
 
-            <SettingsPane
-              activeTab={activeTab}
-              allTemplatesCount={allTemplates.length}
-              groupedTemplates={groupedTemplates}
-              currentCategory={currentCategory}
-              setCurrentCategory={setCurrentCategory}
-              currentTemplateId={currentTemplateId}
-              setCurrentTemplateId={setCurrentTemplateId}
-              formatTweaks={formatTweaks}
-              setFormatTweaks={setFormatTweaks}
-              onResetFormatTweaks={resetFormatTweaks}
-              syncScroll={syncScroll}
-              setSyncScroll={setSyncScroll}
-              smartPasteEnabled={smartPasteEnabled}
-              onSmartPasteEnabledChange={onSmartPasteEnabledChange}
-              favorites={favorites}
-              recent={recent}
-              onToggleFavorite={toggleFavorite}
-              onSelectTemplate={handleSelectTemplate}
-              onClearImageCache={async () => {
-                await imageLibrary.clearAll();
-                setPreviewUrlMap(new Map());
-                showToast("已清除本地图片缓存");
-              }}
-            />
-          </div>
+              <SettingsPane
+                activeTab={activeTab}
+                allTemplatesCount={allTemplates.length}
+                groupedTemplates={groupedTemplates}
+                currentCategory={currentCategory}
+                setCurrentCategory={setCurrentCategory}
+                currentTemplateId={currentTemplateId}
+                setCurrentTemplateId={setCurrentTemplateId}
+                formatTweaks={formatTweaks}
+                setFormatTweaks={setFormatTweaks}
+                onResetFormatTweaks={resetFormatTweaks}
+                syncScroll={syncScroll}
+                setSyncScroll={setSyncScroll}
+                smartPasteEnabled={smartPasteEnabled}
+                onSmartPasteEnabledChange={onSmartPasteEnabledChange}
+                favorites={favorites}
+                recent={recent}
+                onToggleFavorite={toggleFavorite}
+                onSelectTemplate={handleSelectTemplate}
+                onClearImageCache={async () => {
+                  await imageLibrary.clearAll();
+                  setPreviewUrlMap(new Map());
+                  showToast("已清除本地图片缓存");
+                }}
+              />
+            </div>
+          )}
         </div>
 
         <AppFooter />

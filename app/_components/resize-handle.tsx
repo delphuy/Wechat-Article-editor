@@ -27,7 +27,7 @@ export function ResizeHandle({
     document.body.style.removeProperty("user-select");
   }, []);
 
-  const onPointerDown = useCallback((e: PointerEvent<HTMLDivElement>) => {
+  const onPointerDown = useCallback((e: PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
     draggingRef.current = true;
     lastXRef.current = e.clientX;
@@ -38,7 +38,7 @@ export function ResizeHandle({
   }, []);
 
   const onPointerMove = useCallback(
-    (e: PointerEvent<HTMLDivElement>) => {
+    (e: PointerEvent<HTMLButtonElement>) => {
       if (!draggingRef.current) return;
       const dx = e.clientX - lastXRef.current;
       if (dx === 0) return;
@@ -49,7 +49,7 @@ export function ResizeHandle({
   );
 
   const onPointerUp = useCallback(
-    (e: PointerEvent<HTMLDivElement>) => {
+    (e: PointerEvent<HTMLButtonElement>) => {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) {
         e.currentTarget.releasePointerCapture(e.pointerId);
       }
@@ -59,7 +59,7 @@ export function ResizeHandle({
   );
 
   const onKeyDown = useCallback(
-    (e: KeyboardEvent<HTMLDivElement>) => {
+    (e: KeyboardEvent<HTMLButtonElement>) => {
       const step = e.shiftKey ? 24 : 8;
       if (e.key === "ArrowLeft") {
         e.preventDefault();

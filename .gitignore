@@ -55,3 +55,7 @@ server-*.log
 *.log
 
 .worktrees/
+
+# Agent process files (not for public repo)
+AGENTS.md
+docs/superpowers/

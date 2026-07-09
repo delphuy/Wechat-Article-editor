@@ -1,6 +1,5 @@
 import {
   ArrowLeftRight,
-  Check,
   ChevronDown,
   Palette,
   RotateCcw,
@@ -9,15 +8,10 @@ import {
   Trash2,
 } from "lucide-react";
 import type React from "react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { ActiveTab, FormatTweaks, H1LayoutType } from "../_types/formatter";
 import type { TemplateConfig } from "../template-engine";
-
-type TemplateGroup = {
-  id: string;
-  name: string;
-  templates: TemplateConfig[];
-};
+import { StylePicker, type TemplateGroup } from "./style-picker";
 
 type RangeControlProps = {
   label: string;
@@ -77,6 +71,10 @@ type SettingsPaneProps = {
   syncScroll: boolean;
   setSyncScroll: React.Dispatch<React.SetStateAction<boolean>>;
   onClearImageCache?: () => void | Promise<void>;
+  favorites: string[];
+  recent: string[];
+  onToggleFavorite: (id: string) => void;
+  onSelectTemplate?: (id: string) => void;
 };
 
 export function SettingsPane({
@@ -93,59 +91,34 @@ export function SettingsPane({
   syncScroll,
   setSyncScroll,
   onClearImageCache,
+  favorites,
+  recent,
+  onToggleFavorite,
+  onSelectTemplate,
 }: SettingsPaneProps) {
   const [isTemplatesOpen, setIsTemplatesOpen] = useState(true);
   const [isTweaksOpen, setIsTweaksOpen] = useState(false);
-  const [isAtStart, setIsAtStart] = useState(true);
-  const categoryScrollRef = useRef<HTMLDivElement>(null);
-
-  const [isDragging, setIsDragging] = useState(false);
-  const [startX, setStartX] = useState(0);
-  const [scrollLeftState, setScrollLeftState] = useState(0);
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (!categoryScrollRef.current) return;
-    setIsDragging(true);
-    setStartX(e.pageX - categoryScrollRef.current.offsetLeft);
-    setScrollLeftState(categoryScrollRef.current.scrollLeft);
-  };
-
-  const handleMouseLeaveOrUp = () => {
-    setIsDragging(false);
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging || !categoryScrollRef.current) return;
-    e.preventDefault();
-    const x = e.pageX - categoryScrollRef.current.offsetLeft;
-    const walk = (x - startX) * 1.5;
-    categoryScrollRef.current.scrollLeft = scrollLeftState - walk;
-  };
 
   const updateFormatTweaks = <K extends keyof FormatTweaks>(key: K, value: FormatTweaks[K]) => {
     setFormatTweaks((current) => ({ ...current, [key]: value }));
   };
 
-  const checkScrollPosition = () => {
-    const el = categoryScrollRef.current;
-    if (!el) return;
-    setIsAtStart(el.scrollLeft < 10);
-  };
-
-  const toggleCategoryScroll = () => {
-    const el = categoryScrollRef.current;
-    if (!el) return;
-    if (isAtStart) {
-      el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
-    } else {
-      el.scrollTo({ left: 0, behavior: "smooth" });
-    }
-    setTimeout(checkScrollPosition, 350);
-  };
-
   const currentTemplate = groupedTemplates
     .flatMap((group) => group.templates)
-    .find((t) => t.id === currentTemplateId);
+    .find((t: TemplateConfig) => t.id === currentTemplateId);
+
+  const handleSelectTemplate = (id: string) => {
+    if (onSelectTemplate) {
+      onSelectTemplate(id);
+      return;
+    }
+    const template = groupedTemplates.flatMap((group) => group.templates).find((t) => t.id === id);
+    setCurrentTemplateId(id);
+    if (template) {
+      updateFormatTweaks("themeColor", template.themeColor);
+      updateFormatTweaks("h2Layout", template.defaultH2Layout);
+    }
+  };
 
   return (
     <div
@@ -171,115 +144,54 @@ export function SettingsPane({
         </button>
 
         {isTemplatesOpen && (
-          <>
-            <div className="relative shrink-0 bg-(--neo-sub-header) border-b border-(--neo-line)">
-              <div
-                ref={categoryScrollRef}
-                onScroll={checkScrollPosition}
-                onMouseDown={handleMouseDown}
-                onMouseLeave={handleMouseLeaveOrUp}
-                onMouseUp={handleMouseLeaveOrUp}
-                onMouseMove={handleMouseMove}
-                className="flex gap-1 overflow-x-auto px-1.5 py-1.5 pr-10 scrollbar-hide cursor-grab active:cursor-grabbing select-none"
-              >
-                {groupedTemplates.map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setCurrentCategory(cat.id)}
-                    className={`whitespace-nowrap px-2 py-1 text-[11px] ${currentCategory === cat.id ? "neo-tab neo-tab-active" : "neo-tab"}`}
-                  >
-                    {cat.name}
-                  </button>
-                ))}
-              </div>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center bg-linear-to-l from-(--neo-sub-header) via-(--neo-sub-header) to-transparent pl-4 pr-1.5">
-                <button
-                  onClick={toggleCategoryScroll}
-                  className="pointer-events-auto flex items-center justify-center rounded-md border border-(--neo-line) bg-(--neo-surface) p-1 text-(--neo-ink) hover:bg-(--neo-accent-soft)"
-                  title={isAtStart ? "查看后面的分类" : "查看前面的分类"}
-                  type="button"
-                >
-                  <ArrowLeftRight className="w-3 h-3" />
-                </button>
-              </div>
-            </div>
+          <div className="p-2 overflow-y-auto flex-1 content-start bg-(--neo-surface) custom-scrollbar space-y-2 flex flex-col min-h-0">
+            <StylePicker
+              groupedTemplates={groupedTemplates}
+              currentTemplateId={currentTemplateId}
+              currentCategory={currentCategory}
+              onSelectCategory={(id) => setCurrentCategory(id)}
+              onSelectTemplate={handleSelectTemplate}
+              favorites={favorites}
+              recent={recent}
+              onToggleFavorite={onToggleFavorite}
+            />
 
-            <div className="p-2 overflow-y-auto flex-1 content-start bg-(--neo-surface) custom-scrollbar space-y-2">
-              <div className="grid grid-cols-2 gap-1.5">
-                {groupedTemplates
-                  .find((group) => group.id === currentCategory)
-                  ?.templates.map((template) => (
-                    <button
-                      key={template.id}
-                      type="button"
-                      onClick={() => {
-                        setCurrentTemplateId(template.id);
-                        updateFormatTweaks("themeColor", template.themeColor);
-                        updateFormatTweaks("h2Layout", template.defaultH2Layout);
-                      }}
-                      className={`relative p-1.5 border rounded-md text-center transition-colors flex flex-col gap-0.5 items-center justify-center ${
-                        currentTemplateId === template.id
-                          ? "border-(--neo-accent) bg-(--neo-accent-soft)"
-                          : "border-(--neo-line) bg-(--neo-surface) hover:bg-(--neo-section-header)"
-                      }`}
-                    >
-                      <div className="flex items-center justify-center gap-1 w-full">
-                        <span
-                          className="w-2 h-2 rounded-full shrink-0 border border-(--neo-line)"
-                          style={{ backgroundColor: template.themeColor }}
-                        />
-                        <span className="font-medium text-[11px] text-(--neo-ink) truncate">
-                          {template.name}
-                        </span>
-                      </div>
-
-                      {currentTemplateId === template.id && (
-                        <div className="absolute -top-1.5 -right-1.5 bg-(--neo-accent) text-white rounded-full p-0.5">
-                          <Check className="w-2.5 h-2.5" strokeWidth={3} />
-                        </div>
-                      )}
-                    </button>
-                  ))}
-              </div>
-
-              <div className="border border-(--neo-line) rounded-md bg-(--neo-section-header) p-2">
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-1 text-[11px] font-medium text-(--neo-ink)">
-                    <Palette className="w-3 h-3" />
-                    主题色
-                  </div>
-                  {formatTweaks.themeColor !== currentTemplate?.themeColor && (
-                    <button
-                      type="button"
-                      onClick={() => updateFormatTweaks("themeColor", currentTemplate?.themeColor)}
-                      className="text-[10px] text-(--neo-accent) hover:underline"
-                    >
-                      重置
-                    </button>
-                  )}
+            <div className="border border-(--neo-line) rounded-md bg-(--neo-section-header) p-2 shrink-0">
+              <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center gap-1 text-[11px] font-medium text-(--neo-ink)">
+                  <Palette className="w-3 h-3" />
+                  主题色
                 </div>
-                <div className="flex gap-1.5">
-                  <div className="relative w-8 h-8 shrink-0 border border-(--neo-line) rounded-md overflow-hidden cursor-pointer">
-                    <input
-                      type="color"
-                      id="theme-color-input"
-                      value={formatTweaks.themeColor || currentTemplate?.themeColor || "#2563eb"}
-                      onChange={(e) => updateFormatTweaks("themeColor", e.target.value)}
-                      className="absolute -inset-1 w-[150%] h-[150%] cursor-pointer border-none p-0 m-0"
-                    />
-                  </div>
+                {formatTweaks.themeColor !== currentTemplate?.themeColor && (
+                  <button
+                    type="button"
+                    onClick={() => updateFormatTweaks("themeColor", currentTemplate?.themeColor)}
+                    className="text-[10px] text-(--neo-accent) hover:underline"
+                  >
+                    重置
+                  </button>
+                )}
+              </div>
+              <div className="flex gap-1.5">
+                <div className="relative w-8 h-8 shrink-0 border border-(--neo-line) rounded-md overflow-hidden cursor-pointer">
                   <input
-                    type="text"
-                    value={formatTweaks.themeColor || ""}
-                    placeholder={currentTemplate?.themeColor || "Hex"}
+                    type="color"
+                    id="theme-color-input"
+                    value={formatTweaks.themeColor || currentTemplate?.themeColor || "#2563eb"}
                     onChange={(e) => updateFormatTweaks("themeColor", e.target.value)}
-                    className="neo-input flex-1 h-8 px-2 text-xs"
+                    className="absolute -inset-1 w-[150%] h-[150%] cursor-pointer border-none p-0 m-0"
                   />
                 </div>
+                <input
+                  type="text"
+                  value={formatTweaks.themeColor || ""}
+                  placeholder={currentTemplate?.themeColor || "Hex"}
+                  onChange={(e) => updateFormatTweaks("themeColor", e.target.value)}
+                  className="neo-input flex-1 h-8 px-2 text-xs"
+                />
               </div>
             </div>
-          </>
+          </div>
         )}
       </div>
 

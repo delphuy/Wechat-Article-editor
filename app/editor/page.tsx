@@ -1,14 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ChangeEvent,
-} from "react";
+import { type ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppFooter } from "../_components/app-footer";
 import { AppHeader } from "../_components/app-header";
 import { MarkdownEditorPane } from "../_components/markdown-editor-pane";
@@ -30,20 +23,22 @@ const WeChatSyncModal = dynamic(
   () => import("../_components/wechat-sync-modal").then((m) => m.WeChatSyncModal),
   { ssr: false },
 );
+
 import { useAiFormat } from "../_hooks/use-ai-format";
 import { useAiSettings } from "../_hooks/use-ai-settings";
 import { useClipboardCopy } from "../_hooks/use-clipboard-copy";
 import { useImageLibrary } from "../_hooks/use-image-library";
 import { useMarkdownTools } from "../_hooks/use-markdown-tools";
 import { useScrollSync } from "../_hooks/use-scroll-sync";
+import { useStyleFavorites } from "../_hooks/use-style-favorites";
 import { useTemplatePrefs } from "../_hooks/use-template-prefs";
 import { useTheme } from "../_hooks/use-theme";
 import { useToast } from "../_hooks/use-toast";
 import { useWeChatSettings } from "../_hooks/use-wechat-settings";
 import { useWordCount } from "../_hooks/use-word-count";
 import { useWorkspace } from "../_hooks/use-workspace";
-import { MODULE_SNIPPETS, type ModuleSnippetKey } from "../_lib/fun-blocks";
 import { sampleText } from "../_lib/formatter-constants";
+import { MODULE_SNIPPETS, type ModuleSnippetKey } from "../_lib/fun-blocks";
 import { replaceImageRefs } from "../_lib/images/image-protocol";
 import type { ActiveTab, FormatTweaks } from "../_types/formatter";
 import { allTemplates, groupedTemplates, renderArticle } from "../template-engine";
@@ -109,6 +104,24 @@ export default function EditorPage() {
     category: "reading",
     formatTweaks: DEFAULT_FORMAT_TWEAKS,
   });
+
+  const { favorites, recent, toggleFavorite, pushRecent } = useStyleFavorites();
+
+  const handleSelectTemplate = useCallback(
+    (id: string) => {
+      const template = allTemplates.find((item) => item.id === id);
+      setCurrentTemplateId(id);
+      pushRecent(id);
+      if (template) {
+        setFormatTweaks((current) => ({
+          ...current,
+          themeColor: template.themeColor,
+          h2Layout: template.defaultH2Layout,
+        }));
+      }
+    },
+    [pushRecent, setCurrentTemplateId, setFormatTweaks],
+  );
 
   const workspace = useWorkspace({
     inputText,
@@ -441,6 +454,10 @@ export default function EditorPage() {
               onResetFormatTweaks={resetFormatTweaks}
               syncScroll={syncScroll}
               setSyncScroll={setSyncScroll}
+              favorites={favorites}
+              recent={recent}
+              onToggleFavorite={toggleFavorite}
+              onSelectTemplate={handleSelectTemplate}
               onClearImageCache={async () => {
                 await imageLibrary.clearAll();
                 setPreviewUrlMap(new Map());

@@ -1,0 +1,155 @@
+{
+  "name": "wechat-article-editor",
+  "version": "1.0.3",
+  "private": true,
+  "description": "Wechat Article editor - Markdown to WeChat article desktop app",
+  "author": "Wechat Article editor",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "desktop:dev": "electron .",
+    "desktop:prepare": "node scripts/prepare-desktop.mjs",
+    "desktop:pack": "node scripts/build-desktop.mjs",
+    "desktop:win": "node scripts/build-desktop.mjs --win",
+    "desktop:linux": "node scripts/build-desktop.mjs --linux",
+    "desktop:mac": "node scripts/build-desktop.mjs --mac",
+    "desktop:all": "node scripts/build-desktop.mjs --all"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^3.0.71",
+    "@ai-sdk/openai": "^3.0.53",
+    "ai": "^6.0.168",
+    "axios": "^1.16.0",
+    "lucide-react": "^1.11.0",
+    "marked": "^17.0.4",
+    "next": "16.2.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.13",
+    "@tailwindcss/postcss": "^4",
+    "@types/marked": "^5.0.2",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "build": {
+    "appId": "com.wechatarticle.editor",
+    "productName": "Wechat Article editor",
+    "copyright": "Copyright © 2026 Wechat Article editor",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": ".next/standalone",
+        "to": "standalone",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "resources-bin",
+        "to": "bin",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "asar": true,
+    "afterPack": "./scripts/electron-after-pack.cjs",
+    "artifactName": "Wechat-Article-editor-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "public/logo.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Wechat Article editor",
+      "artifactName": "Wechat-Article-editor-${version}-win-${arch}-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Wechat-Article-editor-${version}-win-${arch}-portable.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "public/logo.png",
+      "category": "public.app-category.productivity",
+      "artifactName": "Wechat-Article-editor-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": ["x64"]
+        },
+        {
+          "target": "deb",
+          "arch": ["x64"]
+        },
+        {
+          "target": "rpm",
+          "arch": ["x64"]
+        },
+        {
+          "target": "tar.gz",
+          "arch": ["x64"]
+        },
+        {
+          "target": "zip",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "public/logo.png",
+      "category": "Office",
+      "maintainer": "Wechat Article editor",
+      "artifactName": "Wechat-Article-editor-${version}-linux-${arch}.${ext}"
+    }
+  }
+}

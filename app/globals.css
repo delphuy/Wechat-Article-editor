@@ -1,0 +1,377 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+}
+
+:root {
+  --background: #f4f5f7;
+  --foreground: #111827;
+  --neo-bg: #f4f5f7;
+  --neo-surface: #ffffff;
+  --neo-ink: #111827;
+  --neo-muted: #6b7280;
+  --neo-yellow: #eab308;
+  --neo-pink: #2563eb;
+  --neo-cyan: #eff6ff;
+  --neo-green: #059669;
+  --neo-danger: #dc2626;
+  --neo-accent: #2563eb;
+  --neo-accent-soft: #eff6ff;
+  --neo-app-header: #ffffff;
+  --neo-section-header: #f9fafb;
+  --neo-template-header: #f9fafb;
+  --neo-sub-header: #f9fafb;
+  --neo-stage: #f3f4f6;
+  --neo-on-header: #111827;
+  --neo-shadow-core: rgba(15, 23, 42, 0.08);
+  --neo-line: #e5e7eb;
+  --neo-border: 1px solid var(--neo-line);
+  --neo-border-thin: 1px solid var(--neo-line);
+  --neo-shadow: 0 1px 2px var(--neo-shadow-core);
+  --neo-shadow-lg: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --radius-panel: 8px;
+  --radius-control: 6px;
+  --neo-phone-frame: #ffffff;
+  --neo-phone-rim: #1f2937;
+  --neo-phone-status-bg: rgba(243, 244, 246, 0.95);
+  --neo-phone-status-border: #e5e7eb;
+  --neo-phone-screen: #ffffff;
+  --neo-phone-notch: #1f2937;
+  --neo-on-accent: #ffffff;
+}
+
+.dark {
+  --background: #0f1115;
+  --foreground: #e5e7eb;
+  --neo-bg: #0f1115;
+  --neo-surface: #171a21;
+  --neo-ink: #e5e7eb;
+  --neo-muted: #9ca3af;
+  --neo-yellow: #ca8a04;
+  --neo-pink: #3b82f6;
+  --neo-cyan: #1e293b;
+  --neo-green: #10b981;
+  --neo-danger: #f87171;
+  --neo-accent: #3b82f6;
+  --neo-accent-soft: #1e3a5f;
+  --neo-app-header: #14171e;
+  --neo-section-header: #1a1e27;
+  --neo-template-header: #1a1e27;
+  --neo-sub-header: #1a1e27;
+  --neo-stage: #12151c;
+  --neo-on-header: #e5e7eb;
+  --neo-shadow-core: rgba(0, 0, 0, 0.35);
+  --neo-line: #2a2f3a;
+  --neo-border: 1px solid var(--neo-line);
+  --neo-border-thin: 1px solid var(--neo-line);
+  --neo-shadow: 0 1px 2px var(--neo-shadow-core);
+  --neo-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --neo-phone-frame: #1c2029;
+  --neo-phone-rim: #0b0d11;
+  --neo-phone-status-bg: rgba(28, 32, 41, 0.96);
+  --neo-phone-status-border: #2a2f3a;
+  --neo-phone-screen: #151820;
+  --neo-phone-notch: #0b0d11;
+  --neo-on-accent: #ffffff;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    "Noto Sans SC",
+    sans-serif;
+}
+
+.neo-app-bg {
+  background: var(--neo-bg);
+  color: var(--neo-ink);
+}
+
+.neo-panel {
+  background-color: var(--neo-surface);
+  border: var(--neo-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--neo-shadow);
+}
+
+.neo-panel-strong {
+  background-color: var(--neo-stage);
+  border: var(--neo-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--neo-shadow);
+}
+
+.neo-strip {
+  background-color: var(--neo-section-header);
+  border-bottom: var(--neo-border);
+}
+
+.neo-button {
+  border: var(--neo-border-thin);
+  border-radius: var(--radius-control);
+  box-shadow: none;
+  color: var(--neo-ink);
+  font-weight: 600;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    filter 120ms ease;
+}
+
+.neo-button:hover {
+  filter: brightness(0.98);
+}
+
+.neo-button:active {
+  filter: brightness(0.96);
+}
+
+.neo-button-primary {
+  background-color: var(--neo-accent);
+  border-color: var(--neo-accent);
+  color: #ffffff;
+}
+
+.neo-button-primary:hover {
+  filter: brightness(1.05);
+}
+
+.neo-button-secondary {
+  background-color: var(--neo-section-header);
+  color: var(--neo-ink);
+}
+
+.neo-button-pink {
+  background-color: var(--neo-accent);
+  border-color: var(--neo-accent);
+  color: #ffffff;
+}
+
+.neo-button-cyan {
+  background-color: var(--neo-accent-soft);
+  color: var(--neo-ink);
+}
+
+.neo-button-ghost {
+  background-color: var(--neo-surface);
+  color: var(--neo-ink);
+}
+
+.neo-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  filter: none;
+}
+
+.neo-input {
+  background-color: var(--neo-surface);
+  border: var(--neo-border-thin);
+  border-radius: var(--radius-control);
+  color: var(--neo-ink);
+  box-shadow: none;
+}
+
+.neo-input:focus {
+  outline: 2px solid color-mix(in srgb, var(--neo-accent) 45%, transparent);
+  outline-offset: 1px;
+  border-color: var(--neo-accent);
+}
+
+.neo-tab {
+  border: var(--neo-border-thin);
+  border-radius: var(--radius-control);
+  background-color: var(--neo-surface);
+  color: var(--neo-ink);
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.neo-tab-active {
+  background-color: var(--neo-accent);
+  border-color: var(--neo-accent);
+  color: #ffffff;
+}
+
+.neo-toolbar-button {
+  min-width: 28px;
+  border: var(--neo-border-thin);
+  border-radius: var(--radius-control);
+  background-color: var(--neo-surface);
+  color: var(--neo-ink);
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color 120ms ease;
+}
+
+.neo-toolbar-button:hover {
+  background-color: var(--neo-accent-soft);
+  color: var(--neo-accent);
+}
+
+.neo-toolbar-button:active {
+  background-color: color-mix(in srgb, var(--neo-accent-soft) 80%, var(--neo-accent));
+}
+
+.neo-modal-backdrop {
+  background-color: rgba(15, 23, 42, 0.45);
+}
+
+.dark .neo-modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+.neo-modal {
+  background-color: var(--neo-surface);
+  border: var(--neo-border);
+  border-radius: 12px;
+  box-shadow: var(--neo-shadow-lg);
+}
+
+.neo-range {
+  width: 100%;
+  height: 24px;
+  appearance: none;
+  background: transparent;
+  accent-color: var(--neo-accent);
+}
+
+.neo-range::-webkit-slider-runnable-track {
+  height: 6px;
+  background: var(--neo-line);
+  border-radius: 999px;
+  border: none;
+  box-shadow: none;
+}
+
+.neo-range::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  appearance: none;
+  background-color: var(--neo-accent);
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+}
+
+.neo-range:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--neo-accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.neo-range::-moz-range-track {
+  height: 6px;
+  background: var(--neo-line);
+  border-radius: 999px;
+  border: none;
+  box-shadow: none;
+}
+
+.neo-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background-color: var(--neo-accent);
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+}
+
+.neo-text-muted {
+  color: var(--neo-muted);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.custom-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.neo-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.neo-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.neo-scrollbar::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--neo-muted) 45%, transparent);
+  border-radius: 999px;
+  border: none;
+  box-shadow: none;
+}
+
+.neo-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--neo-muted) 70%, transparent);
+}
+
+.neo-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--neo-muted) 45%, transparent) transparent;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.neo-phone-shell {
+  overflow: hidden;
+  background-color: var(--neo-phone-frame);
+  border: 3px solid var(--neo-phone-rim);
+  border-radius: 2rem;
+  box-shadow:
+    0 12px 28px rgb(0 0 0 / 12%),
+    inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+
+.dark .neo-phone-shell {
+  box-shadow:
+    0 16px 36px rgb(0 0 0 / 42%),
+    inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+
+.neo-phone-status-strip {
+  background-color: var(--neo-phone-status-bg);
+  border-bottom: 1px solid var(--neo-phone-status-border);
+}
+
+.neo-phone-screen-area {
+  background-color: var(--neo-phone-screen);
+}
+
+.neo-phone-notch {
+  background-color: var(--neo-phone-notch);
+}
+
+.neo-preview-empty {
+  padding: 32px;
+  text-align: center;
+  color: var(--neo-muted);
+  font-size: 13px;
+  background-color: color-mix(in srgb, var(--neo-phone-screen) 92%, var(--neo-ink));
+  border-radius: 8px;
+  margin: 16px;
+}

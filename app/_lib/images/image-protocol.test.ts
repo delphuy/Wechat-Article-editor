@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  extractImageIds,
-  replaceImageRefs,
-  IMAGE_REF_RE,
-} from "./image-protocol";
+import { extractImageIds, replaceImageRefs } from "./image-protocol";
 
 describe("image-protocol", () => {
   it("extracts #img- ids from markdown", () => {

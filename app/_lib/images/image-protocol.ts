@@ -3,9 +3,10 @@ export const IMAGE_REF_RE = /!\[([^\]]*)\]\(#(img-[\w-]+)\)/g;
 export function extractImageIds(markdown: string): string[] {
   const ids = new Set<string>();
   const re = new RegExp(IMAGE_REF_RE.source, "g");
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(markdown)) !== null) {
+  let m: RegExpExecArray | null = re.exec(markdown);
+  while (m !== null) {
     ids.add(m[2]);
+    m = re.exec(markdown);
   }
   return [...ids];
 }

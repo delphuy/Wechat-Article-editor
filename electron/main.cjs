@@ -1,9 +1,11 @@
 /**
  * Electron 主进程：用捆绑的 Node 启动 Next.js standalone，再打开窗口。
+ * 优化：更快探测就绪、直接打开 /editor、启动页尽早显示。
  */
 const { app, BrowserWindow, dialog, shell } = require("electron");
 const { spawn } = require("node:child_process");
 const http = require("node:http");
+const net = require("node:net");
 const path = require("node:path");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -12,6 +14,7 @@ const APP_VERSION = app.getVersion();
 const isDev = !app.isPackaged;
 const PORT = Number(process.env.WAE_PORT || 17831);
 const HOST = "127.0.0.1";
+const EDITOR_PATH = "/editor";
 
 let mainWindow = null;
 let splashWindow = null;
@@ -53,20 +56,64 @@ function getNodeBinary() {
     );
     if (fs.existsSync(bundled)) return bundled;
   }
-  // 开发：若当前进程是 node 则用它
   if (process.execPath.toLowerCase().includes("node")) {
     return process.execPath;
   }
   return process.platform === "win32" ? "node.exe" : "node";
 }
 
-function waitForServer(url, timeoutMs = 45000) {
+function appBaseUrl() {
+  return `http://${HOST}:${PORT}`;
+}
+
+function editorUrl(base) {
+  const root = (base || appBaseUrl()).replace(/\/$/, "");
+  return `${root}${EDITOR_PATH}`;
+}
+
+/** TCP 探测端口是否在听（比完整 HTTP 更轻） */
+function waitForPort(host, port, timeoutMs = 45000) {
+  const start = Date.now();
+  return new Promise((resolve, reject) => {
+    const attempt = () => {
+      if (serverProcess && serverProcess.exitCode !== null) {
+        reject(
+          new Error(
+            `服务进程已退出 (code=${serverProcess.exitCode})，详见日志:\n${getLogPath()}`,
+          ),
+        );
+        return;
+      }
+      const socket = net.connect({ host, port }, () => {
+        socket.end();
+        resolve();
+      });
+      socket.on("error", () => {
+        socket.destroy();
+        if (Date.now() - start > timeoutMs) {
+          reject(new Error(`端口未就绪: ${host}:${port}\n日志: ${getLogPath()}`));
+          return;
+        }
+        // 前 3 秒 80ms 一探，之后 200ms，尽快发现就绪
+        const elapsed = Date.now() - start;
+        setTimeout(attempt, elapsed < 3000 ? 80 : 200);
+      });
+    };
+    attempt();
+  });
+}
+
+/** HTTP 探测（确认 Next 已能响应） */
+function waitForHttp(url, timeoutMs = 15000) {
   const start = Date.now();
   return new Promise((resolve, reject) => {
     const tryOnce = () => {
       const req = http.get(url, (res) => {
         res.resume();
         resolve(url);
+      });
+      req.setTimeout(1500, () => {
+        req.destroy();
       });
       req.on("error", () => {
         if (serverProcess && serverProcess.exitCode !== null) {
@@ -81,11 +128,18 @@ function waitForServer(url, timeoutMs = 45000) {
           reject(new Error(`服务启动超时: ${url}\n日志: ${getLogPath()}`));
           return;
         }
-        setTimeout(tryOnce, 300);
+        setTimeout(tryOnce, 100);
       });
     };
     tryOnce();
   });
+}
+
+async function waitForServerReady(url, timeoutMs = 45000) {
+  const parsed = new URL(url);
+  const port = Number(parsed.port || (parsed.protocol === "https:" ? 443 : 80));
+  await waitForPort(parsed.hostname, port, timeoutMs);
+  return waitForHttp(url, Math.min(15000, timeoutMs));
 }
 
 function startProductionServer() {
@@ -95,7 +149,12 @@ function startProductionServer() {
 
   log("standaloneDir=", standaloneDir);
   log("serverJs=", serverJs, "exists=", fs.existsSync(serverJs));
-  log("nodeBin=", nodeBin, "exists=", fs.existsSync(nodeBin) || nodeBin === "node" || nodeBin === "node.exe");
+  log(
+    "nodeBin=",
+    nodeBin,
+    "exists=",
+    fs.existsSync(nodeBin) || nodeBin === "node" || nodeBin === "node.exe",
+  );
 
   if (!fs.existsSync(serverJs)) {
     throw new Error(`找不到 server.js:\n${serverJs}`);
@@ -104,15 +163,17 @@ function startProductionServer() {
     throw new Error(`找不到 Node 运行时:\n${nodeBin}`);
   }
 
+  // 尽早拉起 Node，与启动页并行
   serverProcess = spawn(nodeBin, [serverJs], {
     cwd: standaloneDir,
     env: {
       ...process.env,
-      // 避免把 Electron 相关变量传给 Node 子进程
       ELECTRON_RUN_AS_NODE: undefined,
       PORT: String(PORT),
       HOSTNAME: HOST,
       NODE_ENV: "production",
+      // 略微降低冷启动噪音
+      NEXT_TELEMETRY_DISABLED: "1",
     },
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
@@ -125,15 +186,17 @@ function startProductionServer() {
     log(`[next] exit code=${code} signal=${signal}`);
   });
 
-  return waitForServer(`http://${HOST}:${PORT}`);
+  // 直接探测 /editor，少一次首页 307
+  return waitForServerReady(editorUrl());
 }
 
 async function resolveAppUrl() {
   if (isDev) {
-    const devUrl = process.env.WAE_DEV_URL || "http://127.0.0.1:3000";
-    log("dev mode, waiting for", devUrl);
-    await waitForServer(devUrl, 120000);
-    return devUrl;
+    const devBase = process.env.WAE_DEV_URL || "http://127.0.0.1:3000";
+    const url = editorUrl(devBase);
+    log("dev mode, waiting for", url);
+    await waitForServerReady(url, 120000);
+    return url;
   }
   return startProductionServer();
 }
@@ -141,14 +204,17 @@ async function resolveAppUrl() {
 function createSplash() {
   splashWindow = new BrowserWindow({
     width: 420,
-    height: 220,
+    height: 200,
     resizable: false,
     maximizable: false,
     minimizable: false,
     fullscreenable: false,
-    frame: true,
+    frame: false,
+    transparent: false,
+    alwaysOnTop: true,
+    center: true,
     autoHideMenuBar: true,
-    show: true,
+    show: false,
     title: `Wechat Article editor v${APP_VERSION}`,
     webPreferences: {
       nodeIntegration: false,
@@ -158,14 +224,22 @@ function createSplash() {
   });
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>
     body{margin:0;font-family:Segoe UI,Microsoft YaHei,sans-serif;background:#f4f5f7;color:#111827;
-      display:flex;align-items:center;justify-content:center;height:100vh}
-    .box{text-align:center;padding:24px}
-    h1{font-size:16px;margin:0 0 8px}
-    p{font-size:13px;color:#6b7280;margin:0}
+      display:flex;align-items:center;justify-content:center;height:100vh;border:1px solid #e5e7eb;border-radius:10px}
+    .box{text-align:center;padding:28px 24px}
+    h1{font-size:16px;margin:0 0 10px;font-weight:600}
+    p{font-size:13px;color:#6b7280;margin:0 0 14px}
+    .bar{width:180px;height:4px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:0 auto}
+    .bar>i{display:block;height:100%;width:40%;background:#2563eb;border-radius:999px;
+      animation:slide 1s ease-in-out infinite}
+    @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
   </style></head><body><div class="box">
-    <h1>Wechat Article editor v${APP_VERSION}</h1>
-    <p>正在启动本地服务，请稍候…</p>
+    <h1>Wechat Article editor <span style="color:#2563eb">v${APP_VERSION}</span></h1>
+    <p>正在启动本地服务…</p>
+    <div class="bar"><i></i></div>
   </div></body></html>`;
+  splashWindow.once("ready-to-show", () => {
+    if (splashWindow && !splashWindow.isDestroyed()) splashWindow.show();
+  });
   splashWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
   splashWindow.on("closed", () => {
     splashWindow = null;
@@ -187,11 +261,14 @@ async function createMainWindow(url) {
     minHeight: 680,
     show: false,
     autoHideMenuBar: true,
+    backgroundColor: "#f4f5f7",
     title: `Wechat Article editor v${APP_VERSION}`,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
+      // 略微加快首屏
+      backgroundThrottling: false,
     },
     icon: path.join(__dirname, "icon.png"),
   });
@@ -207,11 +284,22 @@ async function createMainWindow(url) {
     return { action: "deny" };
   });
 
-  await mainWindow.loadURL(url);
+  // 最长等待 ready-to-show；超时也强行显示，避免“一直没界面”
+  const showFallback = setTimeout(() => {
+    if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.isVisible()) {
+      log("ready-to-show timeout, force show");
+      closeSplash();
+      mainWindow.show();
+    }
+  }, 12000);
 
   mainWindow.on("closed", () => {
+    clearTimeout(showFallback);
     mainWindow = null;
   });
+
+  await mainWindow.loadURL(url);
+  clearTimeout(showFallback);
 }
 
 function stopServer() {
@@ -259,9 +347,11 @@ if (!gotLock) {
   app.whenReady().then(async () => {
     log("app ready, packaged=", app.isPackaged, "version=", APP_VERSION);
     try {
+      // 先闪启动页，再等服务，减少“双击后没反应”的感觉
       if (!isDev) createSplash();
+      const t0 = Date.now();
       const url = await resolveAppUrl();
-      log("app url ready", url);
+      log("app url ready", url, `waited ${Date.now() - t0}ms`);
       await createMainWindow(url);
     } catch (err) {
       failAndQuit(err);

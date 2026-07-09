@@ -2,7 +2,7 @@
 
 ## 项目概述
 
-Wechat Article editor 是一款专为微信公众号设计的「Markdown 转微信排版」辅助工具。用户编写 Markdown 文本后，可以使用 AI 一键优化排版结构，再套用 72 套不同风格的精美模板，可直接复制粘贴到微信公众平台后台。
+Wechat Article editor 是一款专为微信公众号设计的「Markdown 转微信排版」辅助工具。用户编写 Markdown 文本后，可以使用 AI 一键优化排版结构，再套用 21 套不同风格的精美模板，可直接复制粘贴到微信公众平台后台。
 
 ## 技术栈
 
@@ -51,17 +51,17 @@ wechat-article-editor/
 
 ### 1. 模板系统 (`template-engine.ts`)
 
-- **72 套模板**分为 6 大类：
-  - `neo-brutalism` - 新粗野风（12套）：高饱和色彩、粗黑边框、硬投影
-  - `minimalist` - 极简风（12套）：圆点、清爽边框
-  - `business` - 商务风（12套）：方块标识符、专业严谨
-  - `literary` - 文艺风（12套）：花朵图标、留白设计
-  - `tech` - 科技风（12套）：尖角、极客终端风格
-  - `festive` - 节庆风（12套）：星星标识、浓烈色彩
+- **21 套模板**分为 5 大类：
+  - `reading` - 阅读（3套）：极简阅读、温馨随笔、日报资讯
+  - `business` - 商务（2套）：商务简报、对比说明
+  - `tech` - 技术（2套）：技术笔记、教程步骤
+  - `style` - 风格（4套）：杂志封面、粗野冲击、节庆强调、学术严谨
+  - `media` - 媒体（10套）：财经暖报、大报正刊、深度红讯、燕麦文档、极客青、轻盈系统、水墨疏朗、卫报蓝调、暖纸档案、杂志衬线
 
 - **模板配置接口** `TemplateConfig`：
   - 基础样式：颜色、字体、背景色（`backgroundColor`，确保暗黑模式兼容）
   - 各元素样式：标题(h1-h3)、段落、引用、列表、代码块、图片、分隔线、链接、表格等
+  - 支持主题色覆盖与默认二级标题布局（`defaultH2Layout`）
 
 ### 2. Markdown 渲染
 
@@ -168,8 +168,9 @@ npm run lint
   - `AGENTS.md`
   - `lib/site-config.ts`
   - `app/_lib/formatter-constants.ts`
-- 当前模板数量是 72 套，分类数量是 6 类
-- 当前核心定位是：Wechat Article editor —— Markdown 转微信公众号排版工具，支持 AI 一键优化排版结构、实时预览、样式微调和一键复制发布
+- 当前模板数量是 21 套，分类数量是 5 类（阅读 / 商务 / 技术 / 风格 / 媒体）
+- 对外数量常量：`TEMPLATE_COUNT` / `TEMPLATE_CATEGORY_COUNT`（`app/_lib/formatter-constants.ts`）
+- 当前核心定位是：Wechat Article editor —— Markdown 转微信公众号排版工具，支持 AI 一键优化排版结构、实时预览、样式微调、封面制作、草稿同步与一键复制发布
 
 ## 微信公众号兼容性注意事项
 
@@ -194,7 +195,7 @@ npm run lint
 
 ### 添加新模板
 
-在 `template-engine.ts` 的 `colorPalettes`、`categoriesList` 和 `generateTemplates()` 中保持分类、配色和生成逻辑一致。新增分类后同步更新 README、AGENTS、站点 metadata 和示例文案。
+在 `template-engine.ts` 的 `skinDefs`、`categoriesList` 与对应 `build*` 皮肤函数中保持分类、配色和结构一致。新增皮肤或分类后同步更新 README、AGENTS、站点 metadata、`TEMPLATE_COUNT` / `TEMPLATE_CATEGORY_COUNT` 和示例文案。
 
 ### 修改 Markdown 渲染
 
@@ -234,11 +235,13 @@ npm run lint
 - 已完成 Vercel AI SDK 流式 Markdown 返回，前端边接收边更新编辑区
 - 已完成页面组件拆分：编辑区、预览区、设置面板、弹窗、toast、hooks 均已模块化
 - 已完成 Neo 风格界面升级，使用 CSS 变量兼容亮色和暗色主题
-- 已完成模板扩展到 72 套，当前分类为新粗野、极简、商务、文艺、科技、节庆 6 类
+- 已完成 21 套结构皮肤（含媒体 10 套），分类为阅读、商务、技术、风格、媒体 5 类
+- 已完成样式卡片选择器、收藏与最近使用
 - 已完成样式微调能力：字号、行高、段落间距、首行缩进、页面留白、字间距、图片圆角和主题色
 - 已完成站点配置常量化，`lib/site-config.ts` 与 `layout.tsx` 共用品牌信息
 - 已迁移到 Biome 进行代码检查与格式化
 - 已拆分低副作用微信 IP 白名单诊断接口 (`POST /api/wechat/ip-diagnostic`)，探测不再创建草稿或上传图片
+- 已接入本地图片库（IndexedDB）与图片协议短链
 - 已精简为自用编辑器：去掉落地页、赞赏、PWA/SEO 站点文件、Analytics、固定 IP Worker
 
 ### 产品扩展方向

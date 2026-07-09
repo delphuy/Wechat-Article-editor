@@ -13,7 +13,7 @@ export const SITE_TITLE_DEFAULT =
  * <meta name="description">：严格控制在 40-50 字符左右
  */
 export const SITE_DESCRIPTION =
-  "Wechat Article editor：Markdown 转微信排版。72 套模板、AI 一键优化、微信自动同步、一键复制发布。";
+  "Wechat Article editor：Markdown 转微信排版。21 套模板、AI 一键优化、封面制作、草稿同步。";
 
 /** Open Graph site_name */
 export const SITE_OG_SITE_NAME = "Wechat Article editor";
@@ -24,7 +24,7 @@ export const EDITOR_TITLE =
 
 /** 编辑器页面专属 Description */
 export const EDITOR_DESCRIPTION =
-  "Wechat Article editor 在线编辑器：AI 智能排版，72 套精美模板，本地安全，即开即用。";
+  "Wechat Article editor：AI 智能排版，21 套精美模板，封面与草稿同步，即开即用。";
 
 /** 关键词 */
 export const SITE_KEYWORDS =

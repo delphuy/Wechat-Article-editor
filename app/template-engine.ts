@@ -39,11 +39,14 @@ export interface TemplateConfig {
   tdStyle: string;
   delStyle: string;
   defaultH2Layout: H1LayoutType;
+  /** 样式选择器色条：底 / 主标题色 / 强调色 */
+  previewSwatches?: [string, string, string];
+  tags?: string[];
 }
 
 type SkinBuilder = (color: string) => Omit<
   TemplateConfig,
-  "id" | "name" | "desc" | "category"
+  "id" | "name" | "desc" | "category" | "previewSwatches" | "tags"
 >;
 
 function hexToRgb(hex: string) {
@@ -486,6 +489,395 @@ const buildAcademic: SkinBuilder = (color) => ({
   defaultH2Layout: "left",
 });
 
+/** 财经暖报：奶油纸底、酒红强调、衬线标题 */
+const buildMediaFtWarm: SkinBuilder = (color) => ({
+  themeColor: color,
+  backgroundColor: "#fff1e5",
+  baseStyle: {
+    color: "#33302e",
+    fontFamily: "Georgia, 'Songti SC', 'Noto Serif SC', serif",
+  },
+  containerStyle: "padding: 20px 18px; background-color: #fff1e5;",
+  h1Style:
+    "font-size: 1.6em; font-weight: 700; text-align: left; margin: 12px 0 18px; color: #1a0a0f; line-height: 1.3; letter-spacing: 0.01em;",
+  h2Style: `font-size: 1.22em; font-weight: 700; margin: 26px 0 12px; color: ${color}; padding-bottom: 6px; border-bottom: 1px solid ${hexToRgba(color, 0.35)}; line-height: 1.35;`,
+  h3Style: `font-size: 1.06em; font-weight: 700; margin: 16px 0 8px; color: #4a1a28;`,
+  pStyle: "margin: 0 0 14px 0; line-height: 1.9;",
+  blockquoteStyle: `margin: 18px 0; padding: 12px 14px; border-left: 3px solid ${color}; background-color: #ffe8d6; color: #5c4033;`,
+  blockquoteInnerBefore: "",
+  blockquoteInnerAfter: "",
+  listStyle: "margin: 0 0 14px 0; padding: 0; list-style-type: none;",
+  listItemStyle: "margin: 0 0 8px 0; line-height: 1.75;",
+  listIcon: `<section style="display: inline-block; color: ${color}; font-weight: bold;">•</section>`,
+  listNumberStyle: "plain",
+  strongStyle: `font-weight: 700; color: ${color};`,
+  emStyle: "font-style: italic; color: #6b5344;",
+  codeContainerStyle:
+    "margin: 16px 0; border: 1px solid #e8c9b0; overflow: hidden; background-color: #fff8f0;",
+  codeHeaderStyle: "background-color: #ffe8d6; padding: 8px 12px; border-bottom: 1px solid #e8c9b0;",
+  codeBlockStyle:
+    "margin: 0; padding: 14px; overflow-x: auto; color: #3d2b22; font-size: 13px; font-family: ui-monospace, monospace; line-height: 1.6; white-space: pre-wrap; word-break: break-all;",
+  imgStyle: "max-width: 100%; display: block; margin: 18px auto; border: 1px solid #e8c9b0;",
+  hrStyle: `border: none; border-top: 1px solid ${hexToRgba(color, 0.3)}; margin: 28px 0;`,
+  linkStyle: `color: ${color}; text-decoration: none; border-bottom: 1px solid ${hexToRgba(color, 0.5)};`,
+  tableStyle:
+    "width: 100%; max-width: 100%; border-collapse: collapse; margin: 18px 0; table-layout: fixed;",
+  thStyle: `padding: 10px 8px; border-bottom: 2px solid ${color}; text-align: left; color: #1a0a0f; font-weight: 700;`,
+  tdStyle: "padding: 10px 8px; border-bottom: 1px solid #e8c9b0; color: #4a3f38; word-break: break-all;",
+  delStyle: "text-decoration: line-through; color: #9a8578;",
+  defaultH2Layout: "left",
+});
+
+/** 大报正刊：大标题、细线、黑白 */
+const buildMediaBroadsheet: SkinBuilder = (color) => ({
+  themeColor: color,
+  backgroundColor: "#ffffff",
+  baseStyle: {
+    color: "#222222",
+    fontFamily: "Georgia, 'Times New Roman', 'Songti SC', serif",
+  },
+  containerStyle: "padding: 22px 18px; background-color: #ffffff;",
+  h1Style:
+    "font-size: 1.75em; font-weight: 800; text-align: center; margin: 8px 0 16px; color: #111111; line-height: 1.25; letter-spacing: -0.01em;",
+  h2Style: `font-size: 1.2em; font-weight: 700; margin: 28px 0 12px; color: #111111; padding-top: 12px; border-top: 1px solid #111111; line-height: 1.35;`,
+  h3Style: "font-size: 1.05em; font-weight: 700; margin: 16px 0 8px; color: #333333; font-style: italic;",
+  pStyle: "margin: 0 0 14px 0; line-height: 1.85; text-align: justify;",
+  blockquoteStyle:
+    "margin: 20px 24px; padding: 0 0 0 14px; border-left: 1px solid #111111; color: #444444; font-style: italic;",
+  blockquoteInnerBefore: "",
+  blockquoteInnerAfter: "",
+  listStyle: "margin: 0 0 14px 0; padding: 0; list-style-type: none;",
+  listItemStyle: "margin: 0 0 8px 0; line-height: 1.7;",
+  listIcon: `<section style="display: inline-block; color: ${color}; font-size: 10px;">■</section>`,
+  listNumberStyle: "plain",
+  strongStyle: "font-weight: 800; color: #111111;",
+  emStyle: "font-style: italic; color: #444444;",
+  codeContainerStyle:
+    "margin: 16px 0; border: 1px solid #d4d4d4; overflow: hidden; background-color: #fafafa;",
+  codeHeaderStyle: "background-color: #f0f0f0; padding: 6px 10px; border-bottom: 1px solid #d4d4d4;",
+  codeBlockStyle:
+    "margin: 0; padding: 12px; overflow-x: auto; color: #222222; font-size: 12.5px; font-family: ui-monospace, monospace; line-height: 1.55; white-space: pre-wrap; word-break: break-all;",
+  imgStyle: "max-width: 100%; display: block; margin: 20px auto;",
+  hrStyle: "border: none; border-top: 1px solid #111111; margin: 28px 0;",
+  linkStyle: `color: ${color}; text-decoration: underline; text-underline-offset: 2px;`,
+  tableStyle:
+    "width: 100%; max-width: 100%; border-collapse: collapse; margin: 18px 0; table-layout: fixed;",
+  thStyle:
+    "padding: 8px; border-top: 2px solid #111111; border-bottom: 1px solid #111111; text-align: left; font-weight: 700; color: #111111;",
+  tdStyle: "padding: 8px; border-bottom: 1px solid #e5e5e5; color: #333333; word-break: break-all;",
+  delStyle: "text-decoration: line-through; color: #888888;",
+  defaultH2Layout: "left",
+});
+
+/** 深度红讯：h2 朱红底白字 */
+const buildMediaLateRed: SkinBuilder = (color) => ({
+  themeColor: color,
+  backgroundColor: "#ffffff",
+  baseStyle: { color: "#1f1f1f", fontFamily: "system-ui, -apple-system, 'PingFang SC', sans-serif" },
+  containerStyle: "padding: 18px 16px; background-color: #ffffff;",
+  h1Style:
+    "font-size: 1.55em; font-weight: 900; text-align: left; margin: 10px 0 16px; color: #111111; line-height: 1.3;",
+  h2Style: `font-size: 1.12em; font-weight: 800; margin: 24px 0 12px; color: #ffffff; background-color: ${color}; display: inline-block; padding: 7px 14px; line-height: 1.3;`,
+  h3Style: `font-size: 1.05em; font-weight: 800; margin: 16px 0 8px; color: ${color};`,
+  pStyle: "margin: 0 0 13px 0; line-height: 1.8;",
+  blockquoteStyle: `margin: 16px 0; padding: 12px 14px; border-left: 4px solid ${color}; background-color: #fef2f2; color: #4b1c1c;`,
+  blockquoteInnerBefore: "",
+  blockquoteInnerAfter: "",
+  listStyle: "margin: 0 0 12px 0; padding: 0; list-style-type: none;",
+  listItemStyle: "margin: 0 0 7px 0; line-height: 1.7;",
+  listIcon: `<section style="display: inline-block; color: ${color}; font-weight: 800;">●</section>`,
+  listNumberStyle: "badge",
+  strongStyle: `font-weight: 800; color: ${color};`,
+  emStyle: "font-style: italic; color: #555555;",
+  codeContainerStyle:
+    "margin: 16px 0; border: 1px solid #e5e5e5; overflow: hidden; background-color: #1a1a1a;",
+  codeHeaderStyle: `background-color: ${color}; padding: 8px 12px;`,
+  codeBlockStyle:
+    "margin: 0; padding: 14px; overflow-x: auto; color: #f5f5f5; font-size: 13px; font-family: ui-monospace, monospace; line-height: 1.6; white-space: pre-wrap; word-break: break-all;",
+  imgStyle: "max-width: 100%; display: block; margin: 16px auto;",
+  hrStyle: `border: none; border-top: 2px solid ${color}; margin: 26px 0;`,
+  linkStyle: `color: ${color}; font-weight: 700; text-decoration: none; border-bottom: 1px solid ${color};`,
+  tableStyle:
+    "width: 100%; max-width: 100%; border-collapse: collapse; margin: 16px 0; table-layout: fixed;",
+  thStyle: `padding: 10px; background-color: ${color}; color: #ffffff; text-align: left; font-weight: 800;`,
+  tdStyle: "padding: 10px; border-bottom: 1px solid #f0f0f0; color: #333333; word-break: break-all;",
+  delStyle: "text-decoration: line-through; color: #999999;",
+  defaultH2Layout: "left",
+});
+
+/** 燕麦文档：燕麦底 + 赭石强调 */
+const buildMediaClaudeOat: SkinBuilder = (color) => ({
+  themeColor: color,
+  backgroundColor: "#faf9f7",
+  baseStyle: {
+    color: "#3d3a36",
+    fontFamily: "system-ui, -apple-system, 'PingFang SC', sans-serif",
+  },
+  containerStyle: "padding: 20px 18px; background-color: #faf9f7;",
+  h1Style:
+    "font-size: 1.5em; font-weight: 700; text-align: left; margin: 12px 0 18px; color: #2c2925; line-height: 1.35;",
+  h2Style: `font-size: 1.18em; font-weight: 700; margin: 26px 0 12px; color: ${color}; line-height: 1.4;`,
+  h3Style: `font-size: 1.05em; font-weight: 600; margin: 16px 0 8px; color: #5c5248;`,
+  pStyle: "margin: 0 0 14px 0; line-height: 1.9;",
+  blockquoteStyle: `margin: 18px 0; padding: 14px 16px; background-color: #f3f0ea; border-radius: 10px; border: 1px solid ${hexToRgba(color, 0.2)}; color: #5c5348;`,
+  blockquoteInnerBefore: "",
+  blockquoteInnerAfter: "",
+  listStyle: "margin: 0 0 14px 0; padding: 0; list-style-type: none;",
+  listItemStyle: "margin: 0 0 8px 0; line-height: 1.75;",
+  listIcon: `<section style="display: inline-block; color: ${color};">◦</section>`,
+  listNumberStyle: "plain",
+  strongStyle: `font-weight: 700; color: ${color};`,
+  emStyle: "font-style: italic; color: #6b635a;",
+  codeContainerStyle:
+    "margin: 16px 0; border-radius: 8px; border: 1px solid #e6e1d8; overflow: hidden; background-color: #f3f0ea;",
+  codeHeaderStyle: "background-color: #ebe6dc; padding: 8px 12px; border-bottom: 1px solid #e6e1d8;",
+  codeBlockStyle:
+    "margin: 0; padding: 14px; overflow-x: auto; color: #3d3a36; font-size: 13px; font-family: ui-monospace, monospace; line-height: 1.6; white-space: pre-wrap; word-break: break-all;",
+  imgStyle: "max-width: 100%; border-radius: 10px; display: block; margin: 18px auto;",
+  hrStyle: `border: none; border-top: 1px solid ${hexToRgba(color, 0.25)}; margin: 28px 0;`,
+  linkStyle: `color: ${color}; text-decoration: none; border-bottom: 1px solid ${hexToRgba(color, 0.4)};`,
+  tableStyle:
+    "width: 100%; max-width: 100%; border-collapse: collapse; margin: 16px 0; table-layout: fixed;",
+  thStyle: `padding: 10px; background-color: ${hexToRgba(color, 0.1)}; color: #2c2925; text-align: left; font-weight: 700;`,
+  tdStyle: "padding: 10px; border-bottom: 1px solid #ebe6dc; color: #5c5348; word-break: break-all;",
+  delStyle: "text-decoration: line-through; color: #a39e95;",
+  defaultH2Layout: "left",
+});
+
+/** 极客青：青左边线 + 深 pre */
+const buildMediaTechCyan: SkinBuilder = (color) => ({
+  themeColor: color,
+  backgroundColor: "#ffffff",
+  baseStyle: { color: "#0f172a", fontFamily: "system-ui, -apple-system, sans-serif" },
+  containerStyle: "padding: 16px; background-color: #ffffff;",
+  h1Style:
+    "font-size: 1.4em; font-weight: 800; text-align: left; margin: 10px 0 16px; color: #0f172a; line-height: 1.35; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;",
+  h2Style: `font-size: 1.16em; font-weight: 700; margin: 24px 0 12px; color: #0f172a; padding: 4px 0 4px 12px; border-left: 4px solid ${color}; line-height: 1.4;`,
+  h3Style: `font-size: 1.04em; font-weight: 700; margin: 14px 0 8px; color: ${color}; font-family: ui-monospace, monospace;`,
+  pStyle: "margin: 0 0 12px 0; line-height: 1.8;",
+  blockquoteStyle: `margin: 14px 0; padding: 12px 14px; border-left: 3px solid ${color}; background-color: #ecfeff; color: #164e63;`,
+  blockquoteInnerBefore: `<section style="font-size: 11px; font-weight: 700; color: ${color}; margin-bottom: 4px; letter-spacing: 0.04em;">NOTE</section>`,
+  blockquoteInnerAfter: "",
+  listStyle: "margin: 0 0 12px 0; padding: 0; list-style-type: none;",
+  listItemStyle: "margin: 0 0 6px 0; line-height: 1.65;",
+  listIcon: `<section style="display: inline-block; color: ${color}; font-family: monospace;">›</section>`,
+  listNumberStyle: "badge",
+  strongStyle: `font-weight: 700; color: #0f172a; background-color: ${hexToRgba(color, 0.12)}; padding: 0 3px; border-radius: 2px;`,
+  emStyle: "font-style: italic; color: #64748b;",
+  codeContainerStyle:
+    "margin: 16px 0; border-radius: 8px; border: 1px solid #164e63; overflow: hidden; background-color: #0c1a22;",
+  codeHeaderStyle: "background-color: #164e63; padding: 8px 12px; border-bottom: 1px solid #0e7490;",
+  codeBlockStyle:
+    "margin: 0; padding: 14px; overflow-x: auto; color: #e0f2fe; font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, monospace; line-height: 1.65; white-space: pre-wrap; word-break: break-all;",
+  imgStyle: "max-width: 100%; border-radius: 6px; border: 1px solid #e2e8f0; display: block; margin: 16px auto;",
+  hrStyle: "border: none; border-top: 1px dashed #cbd5e1; margin: 24px 0;",
+  linkStyle: `color: ${color}; text-decoration: none; border-bottom: 1px solid ${hexToRgba(color, 0.5)};`,
+  tableStyle:
+    "width: 100%; max-width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92em; table-layout: fixed; border: 1px solid #e2e8f0;",
+  thStyle: `padding: 8px; background-color: #0c1a22; color: #e0f2fe; text-align: left; border: 1px solid #164e63;`,
+  tdStyle: "padding: 8px; border: 1px solid #e2e8f0; color: #334155; word-break: break-all;",
+  delStyle: "text-decoration: line-through; color: #94a3b8;",
+  defaultH2Layout: "left",
+});
+
+/** 轻盈系统：浅灰正文、大留白 */
+const buildMediaAppleAir: SkinBuilder = (color) => ({
+  themeColor: color,
+  backgroundColor: "#ffffff",
+  baseStyle: {
+    color: "#6e6e73",
+    fontFamily: "system-ui, -apple-system, 'SF Pro Text', 'PingFang SC', sans-serif",
+  },
+  containerStyle: "padding: 28px 22px; background-color: #ffffff;",
+  h1Style:
+    "font-size: 1.65em; font-weight: 600; text-align: left; margin: 8px 0 20px; color: #1d1d1f; line-height: 1.25; letter-spacing: -0.02em;",
+  h2Style:
+    "font-size: 1.22em; font-weight: 600; margin: 32px 0 14px; color: #1d1d1f; line-height: 1.35;",
+  h3Style: "font-size: 1.05em; font-weight: 600; margin: 20px 0 10px; color: #1d1d1f;",
+  pStyle: "margin: 0 0 16px 0; line-height: 1.75; color: #6e6e73;",
+  blockquoteStyle:
+    "margin: 20px 0; padding: 14px 16px; background-color: #f5f5f7; border-radius: 12px; color: #6e6e73;",
+  blockquoteInnerBefore: "",
+  blockquoteInnerAfter: "",
+  listStyle: "margin: 0 0 16px 0; padding: 0; list-style-type: none;",
+  listItemStyle: "margin: 0 0 10px 0; line-height: 1.7; color: #6e6e73;",
+  listIcon: `<section style="display: inline-block; color: ${color}; font-size: 8px;">●</section>`,
+  listNumberStyle: "plain",
+  strongStyle: "font-weight: 600; color: #1d1d1f;",
+  emStyle: "font-style: italic; color: #86868b;",
+  codeContainerStyle:
+    "margin: 18px 0; border-radius: 12px; overflow: hidden; background-color: #f5f5f7;",
+  codeHeaderStyle: "background-color: #e8e8ed; padding: 8px 12px;",
+  codeBlockStyle:
+    "margin: 0; padding: 14px; overflow-x: auto; color: #1d1d1f; font-size: 13px; font-family: ui-monospace, monospace; line-height: 1.6; white-space: pre-wrap; word-break: break-all;",
+  imgStyle: "max-width: 100%; border-radius: 12px; display: block; margin: 22px auto;",
+  hrStyle: "border: none; border-top: 1px solid #d2d2d7; margin: 32px 0;",
+  linkStyle: `color: ${color}; text-decoration: none;`,
+  tableStyle:
+    "width: 100%; max-width: 100%; border-collapse: collapse; margin: 18px 0; table-layout: fixed;",
+  thStyle: "padding: 10px; border-bottom: 1px solid #d2d2d7; text-align: left; color: #1d1d1f; font-weight: 600;",
+  tdStyle: "padding: 10px; border-bottom: 1px solid #f0f0f2; color: #6e6e73; word-break: break-all;",
+  delStyle: "text-decoration: line-through; color: #aeaeb2;",
+  defaultH2Layout: "left",
+});
+
+/** 水墨疏朗：疏行高、低对比 */
+const buildMediaInkWash: SkinBuilder = (color) => ({
+  themeColor: color,
+  backgroundColor: "#fafafa",
+  baseStyle: {
+    color: "#555555",
+    fontFamily: "Georgia, 'Songti SC', 'Noto Serif SC', serif",
+  },
+  containerStyle: "padding: 24px 20px; background-color: #fafafa;",
+  h1Style:
+    "font-size: 1.55em; font-weight: 500; text-align: center; margin: 16px 0 24px; color: #333333; line-height: 1.4; letter-spacing: 0.08em;",
+  h2Style:
+    "font-size: 1.15em; font-weight: 500; text-align: center; margin: 32px 0 16px; color: #333333; line-height: 1.5; letter-spacing: 0.06em;",
+  h3Style: "font-size: 1.02em; font-weight: 500; margin: 20px 0 10px; color: #444444; letter-spacing: 0.04em;",
+  pStyle: "margin: 0 0 18px 0; line-height: 2.1; color: #555555;",
+  blockquoteStyle:
+    "margin: 24px 20px; padding: 8px 0 8px 16px; border-left: 1px solid #bbbbbb; color: #666666; font-style: italic; line-height: 2;",
+  blockquoteInnerBefore: "",
+  blockquoteInnerAfter: "",
+  listStyle: "margin: 0 0 16px 0; padding: 0; list-style-type: none;",
+  listItemStyle: "margin: 0 0 12px 0; line-height: 1.9; color: #555555;",
+  listIcon: `<section style="display: inline-block; color: ${color}; opacity: 0.6;">○</section>`,
+  listNumberStyle: "plain",
+  strongStyle: "font-weight: 600; color: #333333;",
+  emStyle: "font-style: italic; color: #666666;",
+  codeContainerStyle:
+    "margin: 18px 0; border: 1px solid #e0e0e0; overflow: hidden; background-color: #f5f5f5;",
+  codeHeaderStyle: "background-color: #eeeeee; padding: 6px 10px; border-bottom: 1px solid #e0e0e0;",
+  codeBlockStyle:
+    "margin: 0; padding: 12px; overflow-x: auto; color: #444444; font-size: 12.5px; font-family: ui-monospace, monospace; line-height: 1.7; white-space: pre-wrap; word-break: break-all;",
+  imgStyle: "max-width: 92%; display: block; margin: 24px auto; opacity: 0.95;",
+  hrStyle: "border: none; border-top: 1px solid #dddddd; margin: 36px 24px;",
+  linkStyle: `color: ${color}; text-decoration: none; border-bottom: 1px solid ${hexToRgba(color, 0.3)};`,
+  tableStyle:
+    "width: 100%; max-width: 100%; border-collapse: collapse; margin: 20px 0; table-layout: fixed;",
+  thStyle: "padding: 10px; border-bottom: 1px solid #cccccc; text-align: left; color: #333333; font-weight: 600;",
+  tdStyle: "padding: 10px; border-bottom: 1px solid #eeeeee; color: #555555; word-break: break-all;",
+  delStyle: "text-decoration: line-through; color: #999999;",
+  defaultH2Layout: "center",
+});
+
+/** 卫报蓝调：海军蓝标题 + 点缀黄引用 */
+const buildMediaGuardianNavy: SkinBuilder = (color) => ({
+  themeColor: color,
+  backgroundColor: "#ffffff",
+  baseStyle: {
+    color: "#121212",
+    fontFamily: "Georgia, 'Times New Roman', 'Songti SC', serif",
+  },
+  containerStyle: "padding: 18px 16px; background-color: #ffffff;",
+  h1Style: `font-size: 1.6em; font-weight: 800; text-align: left; margin: 8px 0 16px; color: ${color}; line-height: 1.25;`,
+  h2Style: `font-size: 1.2em; font-weight: 800; margin: 26px 0 12px; color: ${color}; line-height: 1.35; padding-bottom: 6px; border-bottom: 1px solid ${hexToRgba(color, 0.25)};`,
+  h3Style: `font-size: 1.06em; font-weight: 700; margin: 16px 0 8px; color: ${color};`,
+  pStyle: "margin: 0 0 14px 0; line-height: 1.85;",
+  blockquoteStyle:
+    "margin: 18px 0; padding: 12px 14px; border-left: 4px solid #ffe500; background-color: #f6f6f6; color: #333333;",
+  blockquoteInnerBefore: "",
+  blockquoteInnerAfter: "",
+  listStyle: "margin: 0 0 14px 0; padding: 0; list-style-type: none;",
+  listItemStyle: "margin: 0 0 8px 0; line-height: 1.7;",
+  listIcon: `<section style="display: inline-block; color: ${color}; font-weight: bold;">•</section>`,
+  listNumberStyle: "plain",
+  strongStyle: `font-weight: 800; color: ${color};`,
+  emStyle: "font-style: italic; color: #444444;",
+  codeContainerStyle:
+    "margin: 16px 0; border: 1px solid #d0d0d0; overflow: hidden; background-color: #f6f6f6;",
+  codeHeaderStyle: `background-color: ${color}; padding: 8px 12px;`,
+  codeBlockStyle:
+    "margin: 0; padding: 14px; overflow-x: auto; color: #121212; font-size: 13px; font-family: ui-monospace, monospace; line-height: 1.6; white-space: pre-wrap; word-break: break-all;",
+  imgStyle: "max-width: 100%; display: block; margin: 18px auto;",
+  hrStyle: `border: none; border-top: 1px solid ${hexToRgba(color, 0.3)}; margin: 28px 0;`,
+  linkStyle: `color: ${color}; text-decoration: underline; text-underline-offset: 2px;`,
+  tableStyle:
+    "width: 100%; max-width: 100%; border-collapse: collapse; margin: 16px 0; table-layout: fixed;",
+  thStyle: `padding: 10px; background-color: ${color}; color: #ffffff; text-align: left; font-weight: 700;`,
+  tdStyle: "padding: 10px; border-bottom: 1px solid #eaeaea; color: #333333; word-break: break-all;",
+  delStyle: "text-decoration: line-through; color: #888888;",
+  defaultH2Layout: "left",
+});
+
+/** 暖纸档案：陶土色 + 暖纸纯色底 */
+const buildMediaDossier: SkinBuilder = (color) => ({
+  themeColor: color,
+  backgroundColor: "#f5f0e8",
+  baseStyle: {
+    color: "#3c2f24",
+    fontFamily: "Georgia, 'Songti SC', 'Noto Serif SC', serif",
+  },
+  containerStyle: "padding: 20px 18px; background-color: #f5f0e8;",
+  h1Style: `font-size: 1.5em; font-weight: 700; text-align: left; margin: 10px 0 18px; color: ${color}; line-height: 1.35; letter-spacing: 0.02em;`,
+  h2Style: `font-size: 1.18em; font-weight: 700; margin: 26px 0 12px; color: ${color}; padding-left: 10px; border-left: 3px solid ${color}; line-height: 1.4;`,
+  h3Style: `font-size: 1.05em; font-weight: 700; margin: 16px 0 8px; color: #5c3d2e;`,
+  pStyle: "margin: 0 0 14px 0; line-height: 1.9;",
+  blockquoteStyle: `margin: 18px 0; padding: 12px 14px; background-color: #ebe3d6; border: 1px solid ${hexToRgba(color, 0.25)}; color: #5c4033;`,
+  blockquoteInnerBefore: "",
+  blockquoteInnerAfter: "",
+  listStyle: "margin: 0 0 14px 0; padding: 0; list-style-type: none;",
+  listItemStyle: "margin: 0 0 8px 0; line-height: 1.75;",
+  listIcon: `<section style="display: inline-block; color: ${color};">◆</section>`,
+  listNumberStyle: "plain",
+  strongStyle: `font-weight: 700; color: ${color};`,
+  emStyle: "font-style: italic; color: #6b5344;",
+  codeContainerStyle:
+    "margin: 16px 0; border: 1px solid #d9ceb8; overflow: hidden; background-color: #ebe3d6;",
+  codeHeaderStyle: "background-color: #e0d4c0; padding: 8px 12px; border-bottom: 1px solid #d9ceb8;",
+  codeBlockStyle:
+    "margin: 0; padding: 14px; overflow-x: auto; color: #3c2f24; font-size: 13px; font-family: ui-monospace, monospace; line-height: 1.6; white-space: pre-wrap; word-break: break-all;",
+  imgStyle: "max-width: 100%; display: block; margin: 18px auto; border: 1px solid #d9ceb8;",
+  hrStyle: `border: none; border-top: 1px dashed ${hexToRgba(color, 0.4)}; margin: 28px 0;`,
+  linkStyle: `color: ${color}; text-decoration: none; border-bottom: 1px solid ${hexToRgba(color, 0.45)};`,
+  tableStyle:
+    "width: 100%; max-width: 100%; border-collapse: collapse; margin: 16px 0; table-layout: fixed;",
+  thStyle: `padding: 10px; background-color: ${hexToRgba(color, 0.12)}; color: ${color}; text-align: left; font-weight: 700;`,
+  tdStyle: "padding: 10px; border-bottom: 1px solid #e0d4c0; color: #5c4033; word-break: break-all;",
+  delStyle: "text-decoration: line-through; color: #9a8578;",
+  defaultH2Layout: "left",
+});
+
+/** 杂志衬线：居中大标题、首行缩进 */
+const buildMediaMonoMagazine: SkinBuilder = (color) => ({
+  themeColor: color,
+  backgroundColor: "#ffffff",
+  baseStyle: {
+    color: "#2a2a2a",
+    fontFamily: "Georgia, 'Times New Roman', 'Songti SC', serif",
+  },
+  containerStyle: "padding: 24px 18px; background-color: #ffffff;",
+  h1Style:
+    "font-size: 1.8em; font-weight: 700; text-align: center; margin: 12px 0 8px; color: #1a1a1a; line-height: 1.25; letter-spacing: 0.02em;",
+  h2Style: `font-size: 1.2em; font-weight: 700; text-align: center; margin: 32px 0 14px; color: #1a1a1a; line-height: 1.35;`,
+  h3Style: `font-size: 1.06em; font-weight: 600; margin: 18px 0 10px; color: ${color}; text-align: left;`,
+  pStyle: "margin: 0 0 16px 0; line-height: 1.95; text-align: justify; text-indent: 2em;",
+  blockquoteStyle: `margin: 24px 28px; padding: 0; color: #555555; font-style: italic; text-align: center; text-indent: 0; line-height: 1.8; border-top: 1px solid ${hexToRgba(color, 0.25)}; border-bottom: 1px solid ${hexToRgba(color, 0.25)}; padding: 16px 8px;`,
+  blockquoteInnerBefore: "",
+  blockquoteInnerAfter: "",
+  listStyle: "margin: 0 0 14px 0; padding: 0; list-style-type: none;",
+  listItemStyle: "margin: 0 0 10px 0; line-height: 1.8; text-indent: 0;",
+  listIcon: `<section style="display: inline-block; color: ${color};">—</section>`,
+  listNumberStyle: "plain",
+  strongStyle: "font-weight: 700; color: #1a1a1a;",
+  emStyle: "font-style: italic; color: #555555;",
+  codeContainerStyle:
+    "margin: 18px 0; border: 1px solid #e0e0e0; overflow: hidden; background-color: #fafafa;",
+  codeHeaderStyle: "background-color: #f0f0f0; padding: 6px 10px; border-bottom: 1px solid #e0e0e0;",
+  codeBlockStyle:
+    "margin: 0; padding: 14px; overflow-x: auto; color: #2a2a2a; font-size: 13px; font-family: ui-monospace, monospace; line-height: 1.6; white-space: pre-wrap; word-break: break-all;",
+  imgStyle: "max-width: 100%; display: block; margin: 24px auto;",
+  hrStyle: "border: none; border-top: 1px solid #cccccc; margin: 32px 48px;",
+  linkStyle: `color: ${color}; text-decoration: underline; text-underline-offset: 3px;`,
+  tableStyle:
+    "width: 100%; max-width: 100%; border-collapse: collapse; margin: 20px 0; table-layout: fixed;",
+  thStyle: `padding: 10px; border-bottom: 1px solid ${color}; text-align: left; color: #1a1a1a; font-weight: 700;`,
+  tdStyle: "padding: 10px; border-bottom: 1px solid #eeeeee; color: #444444; word-break: break-all;",
+  delStyle: "text-decoration: line-through; color: #999999;",
+  defaultH2Layout: "center",
+});
+
 type SkinDef = {
   id: string;
   name: string;
@@ -584,6 +976,86 @@ const skinDefs: SkinDef[] = [
     defaultColor: "#1e3a5f",
     build: buildAcademic,
   },
+  {
+    id: "media-ft-warm",
+    name: "财经暖报",
+    desc: "奶油纸底与酒红强调，适合财经长文",
+    category: "media",
+    defaultColor: "#990f3d",
+    build: buildMediaFtWarm,
+  },
+  {
+    id: "media-broadsheet",
+    name: "大报正刊",
+    desc: "大标题、细线分割、黑白克制",
+    category: "media",
+    defaultColor: "#111111",
+    build: buildMediaBroadsheet,
+  },
+  {
+    id: "media-late-red",
+    name: "深度红讯",
+    desc: "朱红色块二级标题，强加粗资讯风",
+    category: "media",
+    defaultColor: "#d32f2f",
+    build: buildMediaLateRed,
+  },
+  {
+    id: "media-claude-oat",
+    name: "燕麦文档",
+    desc: "燕麦底与赭石强调，柔和阅读",
+    category: "media",
+    defaultColor: "#C15F3C",
+    build: buildMediaClaudeOat,
+  },
+  {
+    id: "media-tech-cyan",
+    name: "极客青",
+    desc: "青左边线标题与深色代码块",
+    category: "media",
+    defaultColor: "#0891b2",
+    build: buildMediaTechCyan,
+  },
+  {
+    id: "media-apple-air",
+    name: "轻盈系统",
+    desc: "大留白、浅灰正文、细字重",
+    category: "media",
+    defaultColor: "#1d1d1f",
+    build: buildMediaAppleAir,
+  },
+  {
+    id: "media-ink-wash",
+    name: "水墨疏朗",
+    desc: "低对比灰、居中标题、疏行高",
+    category: "media",
+    defaultColor: "#333333",
+    build: buildMediaInkWash,
+  },
+  {
+    id: "media-guardian-navy",
+    name: "卫报蓝调",
+    desc: "海军蓝标题与点缀黄引用",
+    category: "media",
+    defaultColor: "#052962",
+    build: buildMediaGuardianNavy,
+  },
+  {
+    id: "media-dossier",
+    name: "暖纸档案",
+    desc: "暖纸纯色底与陶土色标题",
+    category: "media",
+    defaultColor: "#9a3412",
+    build: buildMediaDossier,
+  },
+  {
+    id: "media-mono-magazine",
+    name: "杂志衬线",
+    desc: "居中大标题、首行缩进、细规则线",
+    category: "media",
+    defaultColor: "#1a1a1a",
+    build: buildMediaMonoMagazine,
+  },
 ];
 
 const categoriesList = [
@@ -591,22 +1063,33 @@ const categoriesList = [
   { id: "business", name: "商务" },
   { id: "tech", name: "技术" },
   { id: "style", name: "风格" },
+  { id: "media", name: "媒体" },
 ];
 
 const skinBuilders: Record<string, SkinBuilder> = Object.fromEntries(
   skinDefs.map((s) => [s.id, s.build]),
 );
 
+function extractHeadingColor(h1Style: string, fallback: string): string {
+  const match = h1Style.match(/color\s*:\s*([^;]+)/i);
+  return match?.[1]?.trim() || fallback;
+}
+
 function buildTemplate(def: SkinDef, color?: string): TemplateConfig {
   const themeColor = color || def.defaultColor;
+  const built = def.build(themeColor);
+  const headingColor = extractHeadingColor(built.h1Style, themeColor);
   return {
     id: def.id,
     name: def.name,
     desc: def.desc,
     category: def.category,
-    ...def.build(themeColor),
+    ...built,
+    previewSwatches: [built.backgroundColor, headingColor, themeColor],
   };
 }
+
+export const TEMPLATE_SKIN_COUNT = skinDefs.length;
 
 export const allTemplates: TemplateConfig[] = skinDefs.map((def) => buildTemplate(def));
 

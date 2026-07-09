@@ -35,7 +35,7 @@ import { useClipboardCopy } from "../_hooks/use-clipboard-copy";
 import { useCoverState } from "../_hooks/use-cover-state";
 import { useImageLibrary } from "../_hooks/use-image-library";
 import { useMarkdownTools } from "../_hooks/use-markdown-tools";
-import { usePaneWidths } from "../_hooks/use-pane-widths";
+import { MIN_PANE_WIDTHS, usePaneWidths } from "../_hooks/use-pane-widths";
 import { useScrollSync } from "../_hooks/use-scroll-sync";
 import { useSmartPaste } from "../_hooks/use-smart-paste";
 import { useStyleFavorites } from "../_hooks/use-style-favorites";
@@ -512,7 +512,7 @@ export default function EditorPage() {
               showToast={showToast}
             />
           ) : (
-            <div className="flex h-full min-h-0 flex-col gap-1.5 sm:gap-2 md:flex-row md:gap-0">
+            <div className="flex h-full min-h-0 w-full flex-col gap-1.5 sm:gap-2 md:flex-row md:gap-0">
               <WorkspacePane
                 activeTab={activeTab}
                 supported={workspace.supported}
@@ -570,6 +570,7 @@ export default function EditorPage() {
                 previewMode={previewMode}
                 onPreviewModeChange={updatePreviewMode}
                 paneWidth={paneWidthsHydrated ? paneWidths.preview : undefined}
+                minPaneWidth={MIN_PANE_WIDTHS.preview}
               />
 
               <ResizeHandle

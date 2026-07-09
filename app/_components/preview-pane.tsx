@@ -11,8 +11,13 @@ type PreviewPaneProps = {
   outputHtml: string;
   previewMode: PreviewMode;
   onPreviewModeChange: (mode: PreviewMode) => void;
-  /** 桌面端固定像素宽（可拖拽调节） */
+  /**
+   * 桌面端基准宽度（可拖拽调节）。
+   * 预览栏使用 flex-grow 吃掉工作区收起后的剩余空间，避免右侧留白。
+   */
   paneWidth?: number;
+  /** 预览栏最小宽度（与拖拽下限一致） */
+  minPaneWidth?: number;
 };
 
 const emptyPreviewHtml = '<div class="neo-preview-empty">左侧输入内容后在此预览</div>';
@@ -25,6 +30,7 @@ export function PreviewPane({
   previewMode,
   onPreviewModeChange,
   paneWidth,
+  minPaneWidth = 280,
 }: PreviewPaneProps) {
   const content = (
     <div
@@ -38,9 +44,17 @@ export function PreviewPane({
   return (
     <div
       className={`min-w-0 flex-col overflow-hidden max-md:w-full ${activeTab === "preview" ? "flex" : "hidden md:flex"} ${
-        paneWidth == null ? "flex-[1.2]" : "md:shrink-0"
+        paneWidth == null ? "flex-[1.2]" : "md:min-w-0"
       }`}
-      style={paneWidth != null ? { width: paneWidth } : undefined}
+      style={
+        paneWidth != null
+          ? {
+              // 可增长：工作区收起后填满右侧空隙，设置区保持贴右边
+              flex: `1 1 ${paneWidth}px`,
+              minWidth: minPaneWidth,
+            }
+          : undefined
+      }
     >
       <div className="sticky top-0 z-10 shrink-0 flex items-center justify-between gap-2 px-2 py-1.5 border-b border-(--neo-line) bg-(--neo-panel)">
         <span className="text-[11px] font-semibold text-(--neo-muted)">预览</span>

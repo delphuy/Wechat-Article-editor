@@ -81,7 +81,11 @@ export function MarkdownEditorPane({
       className={`min-w-0 flex-col neo-panel overflow-hidden max-md:w-full ${activeTab === "input" ? "flex" : "hidden md:flex"} ${
         paneWidth == null ? "flex-[1.2]" : "md:shrink-0"
       }`}
-      style={paneWidth != null ? { width: paneWidth } : undefined}
+      style={
+        paneWidth != null
+          ? { width: paneWidth, flex: `0 0 ${paneWidth}px` }
+          : undefined
+      }
     >
       <div className="neo-strip px-2.5 py-1.5 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between shrink-0 min-w-0">
         <span className="text-xs font-semibold text-(--neo-on-header) flex items-center gap-1.5 shrink-0 min-w-0">

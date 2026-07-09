@@ -132,7 +132,11 @@ export function SettingsPane({
       className={`w-full flex-col gap-2 shrink-0 h-full overflow-hidden pb-4 md:pb-0 max-md:w-full ${activeTab === "settings" ? "flex" : "hidden md:flex"} ${
         paneWidth == null ? "md:w-64 lg:w-[320px] xl:w-[340px]" : "md:shrink-0"
       }`}
-      style={paneWidth != null ? { width: paneWidth } : undefined}
+      style={
+        paneWidth != null
+          ? { width: paneWidth, flex: `0 0 ${paneWidth}px` }
+          : undefined
+      }
     >
       <div
         className={`neo-panel overflow-hidden flex flex-col shrink-0 ${isTemplatesOpen ? "flex-1 min-h-0" : ""}`}

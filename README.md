@@ -2,6 +2,10 @@
 
 微信公众号文章编辑器：用 Markdown 写稿，套用模板实时预览，一键复制到公众号后台，或同步到草稿箱。
 
+[![Release](https://img.shields.io/github/v/release/delphuy/Wechat-Article-editor)](https://github.com/delphuy/Wechat-Article-editor/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/delphuy/Wechat-Article-editor)](https://github.com/delphuy/Wechat-Article-editor/stargazers)
+
 ## 功能
 
 - **Markdown 编辑**：常见语法、导入 `.md`、粘贴截图、多图并排
@@ -13,13 +17,15 @@
 
 ## 桌面端安装包（Windows / macOS / Linux）
 
+最新发布：[v1.0.3](https://github.com/delphuy/Wechat-Article-editor/releases/tag/v1.0.3)
+
 | 平台 | 产物 | 下载 |
-|------|------|----------|
-| Windows x64 | `Wechat-Article-editor-1.0.0-win-x64-setup.exe`、`...-portable.exe` | Windows |
+|------|------|------|
+| Windows x64 | `Wechat-Article-editor-1.0.3-win-x64-setup.exe`、`...-portable.exe` | [Windows](https://github.com/delphuy/Wechat-Article-editor/releases/download/v1.0.3/Wechat-Article-editor-1.0.3-win-x64-setup.exe) |
+| Linux x64 | `Wechat-Article-editor-1.0.0-linux-x64.tar.gz`、`...-linux-x64.zip` | [Linux](https://github.com/delphuy/Wechat-Article-editor/releases/download/v1.0.3/Wechat-Article-editor-1.0.0-linux-x64.tar.gz) |
+| macOS | 暂未提供 | — |
 
-
-
-
+> macOS 安装包需要从 macOS 环境编译，尚未提供；欢迎有条件的朋友帮忙出包（PR）。
 桌面端调试：先 `npm run dev`，再另开终端 `npm run desktop:dev`。
 
 ## 本机编译 环境要求
@@ -124,4 +130,10 @@ npm run start          # Web 生产启动
 npm run desktop:pack   # 桌面端多平台打包
 npm run lint           # 代码检查
 ```
+
+## 许可证
+
+[MIT](./LICENSE) © delphuy
+
+可自由使用、修改、商用，保留版权声明即可。详见 [LICENSE](./LICENSE)。
 

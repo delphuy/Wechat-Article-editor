@@ -28,6 +28,8 @@ type WeChatSyncModalProps = {
   config: WeChatAccountConfig;
   onSaveConfig: (config: WeChatAccountConfig) => void;
   showToast: (message: string, type: "success" | "error") => void;
+  /** 封面工作台导出的 PNG data URL；有值时优先作为同步封面 */
+  initialCoverImage?: string;
 };
 
 export function WeChatSyncModal({
@@ -39,6 +41,7 @@ export function WeChatSyncModal({
   config,
   onSaveConfig,
   showToast,
+  initialCoverImage,
 }: WeChatSyncModalProps) {
   const [activeTab, setActiveTab] = useState<"sync" | "config">("sync");
   const [draftConfig, setDraftConfig] = useState<WeChatAccountConfig>(config);
@@ -61,14 +64,18 @@ export function WeChatSyncModal({
       setIpDiagnosticStatus("idle");
       setIpDiagnosticMessage("");
 
-      const imgMatch = html.match(/<img[^>]+src="([^">]+)"/i);
-      if (imgMatch) {
-        setCoverImage(imgMatch[1]);
+      if (initialCoverImage) {
+        setCoverImage(initialCoverImage);
       } else {
-        setCoverImage("");
+        const imgMatch = html.match(/<img[^>]+src="([^">]+)"/i);
+        if (imgMatch) {
+          setCoverImage(imgMatch[1]);
+        } else {
+          setCoverImage("");
+        }
       }
     }
-  }, [open, config, html, title]);
+  }, [open, config, html, title, initialCoverImage]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

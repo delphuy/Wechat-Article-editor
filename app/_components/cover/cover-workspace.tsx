@@ -13,7 +13,8 @@ import { CoverStylePanel } from "./cover-style-panel";
 type CoverWorkspaceProps = {
   cover: CoverState;
   articleTitle: string;
-  onUseForSync: () => void | Promise<void>;
+  /** 导出 PNG 后回调，dataUrl 保证已写入 lastExport */
+  onUseForSync: (dataUrl: string) => void | Promise<void>;
   showToast: ShowToast;
 };
 
@@ -80,7 +81,7 @@ export function CoverWorkspace({
     try {
       const dataUrl = await runExport();
       cover.setLastExport(dataUrl);
-      await onUseForSync();
+      await onUseForSync(dataUrl);
     } catch (e) {
       console.error(e);
       showToast(e instanceof Error ? e.message : "导出封面失败", "error");

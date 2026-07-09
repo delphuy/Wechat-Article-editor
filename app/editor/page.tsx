@@ -86,6 +86,8 @@ export default function EditorPage() {
   const [previewUrlMap, setPreviewUrlMap] = useState<Map<string, string>>(new Map());
   /** 同步弹窗用 dataURL 导出 HTML，避免 blob: */
   const [syncHtml, setSyncHtml] = useState("");
+  /** 打开同步弹窗时优先使用的封面（封面工作台「用于同步」写入） */
+  const [syncCoverImage, setSyncCoverImage] = useState<string | undefined>(undefined);
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -155,11 +157,6 @@ export default function EditorPage() {
     },
     [articleTitle, cover.ensureTitleFromArticle],
   );
-
-  const handleUseCoverForSync = useCallback(async () => {
-    setWorkspaceMode("compose");
-    showToast("封面已导出，可用于草稿同步");
-  }, [showToast]);
 
   useEffect(() => {
     const saved = localStorage.getItem(uiStorageKeys.previewMode);
@@ -378,6 +375,24 @@ export default function EditorPage() {
     }
   }, [buildExportHtml, showToast]);
 
+  /** 封面「用于同步」：导出已由 CoverWorkspace 写入 lastExport，再切回编辑并打开同步弹窗 */
+  const handleUseCoverForSync = useCallback(
+    async (dataUrl: string) => {
+      setSyncCoverImage(dataUrl);
+      setWorkspaceMode("compose");
+      try {
+        const html = await buildExportHtml();
+        setSyncHtml(html);
+        setShowWeChatModal(true);
+        showToast("封面已用于同步，请确认草稿信息");
+      } catch (e) {
+        console.error(e);
+        showToast(e instanceof Error ? e.message : "准备同步内容失败", "error");
+      }
+    },
+    [buildExportHtml, showToast],
+  );
+
   const handleCopyTitle = useCallback(async () => {
     if (!articleTitle) {
       showToast("暂无标题（请用 # 一级标题）", "error");
@@ -446,6 +461,7 @@ export default function EditorPage() {
         config={wechatSettings.wechatConfig}
         onSaveConfig={wechatSettings.updateConfig}
         showToast={showToast}
+        initialCoverImage={syncCoverImage ?? cover.config.lastExportDataUrl}
       />
 
       <div className="h-screen flex flex-col overflow-hidden shrink-0">

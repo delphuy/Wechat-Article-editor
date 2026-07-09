@@ -4,7 +4,6 @@
  */
 const { app, BrowserWindow, dialog, shell } = require("electron");
 const { spawn } = require("node:child_process");
-const http = require("node:http");
 const net = require("node:net");
 const path = require("node:path");
 const fs = require("node:fs");
@@ -103,43 +102,16 @@ function waitForPort(host, port, timeoutMs = 45000) {
   });
 }
 
-/** HTTP 探测（确认 Next 已能响应） */
-function waitForHttp(url, timeoutMs = 15000) {
-  const start = Date.now();
-  return new Promise((resolve, reject) => {
-    const tryOnce = () => {
-      const req = http.get(url, (res) => {
-        res.resume();
-        resolve(url);
-      });
-      req.setTimeout(1500, () => {
-        req.destroy();
-      });
-      req.on("error", () => {
-        if (serverProcess && serverProcess.exitCode !== null) {
-          reject(
-            new Error(
-              `服务进程已退出 (code=${serverProcess.exitCode})，详见日志:\n${getLogPath()}`,
-            ),
-          );
-          return;
-        }
-        if (Date.now() - start > timeoutMs) {
-          reject(new Error(`服务启动超时: ${url}\n日志: ${getLogPath()}`));
-          return;
-        }
-        setTimeout(tryOnce, 100);
-      });
-    };
-    tryOnce();
-  });
-}
-
+/**
+ * 端口就绪即可返回 URL。
+ * 不要在这里再 GET /editor：冷启动首包编译很慢，预热一次 + loadURL 再请求等于等两遍。
+ * 主窗口 loadURL 即完成真正的首屏加载。
+ */
 async function waitForServerReady(url, timeoutMs = 45000) {
   const parsed = new URL(url);
   const port = Number(parsed.port || (parsed.protocol === "https:" ? 443 : 80));
   await waitForPort(parsed.hostname, port, timeoutMs);
-  return waitForHttp(url, Math.min(15000, timeoutMs));
+  return url;
 }
 
 function startProductionServer() {
@@ -202,9 +174,11 @@ async function resolveAppUrl() {
 }
 
 function createSplash() {
+  // 固定内容尺寸，禁止滚动；边框画在内层，避免 100vh+border 溢出出现滚动条
   splashWindow = new BrowserWindow({
-    width: 420,
-    height: 200,
+    width: 400,
+    height: 176,
+    useContentSize: true,
     resizable: false,
     maximizable: false,
     minimizable: false,
@@ -215,6 +189,7 @@ function createSplash() {
     center: true,
     autoHideMenuBar: true,
     show: false,
+    backgroundColor: "#f4f5f7",
     title: `Wechat Article editor v${APP_VERSION}`,
     webPreferences: {
       nodeIntegration: false,
@@ -222,21 +197,35 @@ function createSplash() {
       sandbox: true,
     },
   });
-  const html = `<!doctype html><html><head><meta charset="utf-8"><style>
-    body{margin:0;font-family:Segoe UI,Microsoft YaHei,sans-serif;background:#f4f5f7;color:#111827;
-      display:flex;align-items:center;justify-content:center;height:100vh;border:1px solid #e5e7eb;border-radius:10px}
-    .box{text-align:center;padding:28px 24px}
-    h1{font-size:16px;margin:0 0 10px;font-weight:600}
-    p{font-size:13px;color:#6b7280;margin:0 0 14px}
-    .bar{width:180px;height:4px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:0 auto}
-    .bar>i{display:block;height:100%;width:40%;background:#2563eb;border-radius:999px;
-      animation:slide 1s ease-in-out infinite}
-    @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
-  </style></head><body><div class="box">
-    <h1>Wechat Article editor <span style="color:#2563eb">v${APP_VERSION}</span></h1>
-    <p>正在启动本地服务…</p>
-    <div class="bar"><i></i></div>
-  </div></body></html>`;
+  const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;box-sizing:border-box}
+  *,*::before,*::after{box-sizing:border-box}
+  body{
+    font-family:Segoe UI,Microsoft YaHei,sans-serif;
+    background:#f4f5f7;color:#111827;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .box{
+    width:100%;height:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:20px 16px;
+    border:1px solid #e5e7eb;border-radius:10px;
+    overflow:hidden;
+  }
+  h1{font-size:15px;margin:0 0 8px;font-weight:600;line-height:1.3}
+  p{font-size:12px;color:#6b7280;margin:0 0 12px;line-height:1.4}
+  .bar{width:160px;height:4px;background:#e5e7eb;border-radius:999px;overflow:hidden;flex-shrink:0}
+  .bar>i{display:block;height:100%;width:40%;background:#2563eb;border-radius:999px;
+    animation:slide 1s ease-in-out infinite}
+  @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+</style></head><body><div class="box">
+  <h1>Wechat Article editor <span style="color:#2563eb">v${APP_VERSION}</span></h1>
+  <p>正在启动本地服务…</p>
+  <div class="bar"><i></i></div>
+</div></body></html>`;
   splashWindow.once("ready-to-show", () => {
     if (splashWindow && !splashWindow.isDestroyed()) splashWindow.show();
   });

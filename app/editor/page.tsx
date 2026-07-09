@@ -37,10 +37,10 @@ import { useToast } from "../_hooks/use-toast";
 import { useWeChatSettings } from "../_hooks/use-wechat-settings";
 import { useWordCount } from "../_hooks/use-word-count";
 import { useWorkspace } from "../_hooks/use-workspace";
-import { sampleText } from "../_lib/formatter-constants";
+import { sampleText, uiStorageKeys } from "../_lib/formatter-constants";
 import { MODULE_SNIPPETS, type ModuleSnippetKey } from "../_lib/fun-blocks";
 import { replaceImageRefs } from "../_lib/images/image-protocol";
-import type { ActiveTab, FormatTweaks } from "../_types/formatter";
+import type { ActiveTab, FormatTweaks, PreviewMode } from "../_types/formatter";
 import { allTemplates, groupedTemplates, renderArticle } from "../template-engine";
 
 const DEFAULT_FORMAT_TWEAKS: FormatTweaks = {
@@ -65,6 +65,7 @@ const LEGACY_IMAGE_REF_RE = /!\[(.*?)\]\(#(img-[\w-]+)\)/g;
 export default function EditorPage() {
   const [inputText, setInputText] = useState(sampleText);
   const [activeTab, setActiveTab] = useState<ActiveTab>("input");
+  const [previewMode, setPreviewMode] = useState<PreviewMode>("phone");
   const [showImageModal, setShowImageModal] = useState(false);
   const [showWeChatModal, setShowWeChatModal] = useState(false);
   /** 旧路径 fallback：未入库的会话内 base64 */
@@ -133,6 +134,18 @@ export default function EditorPage() {
     const match = inputText.match(/^#\s+(.+)$/m);
     return match ? match[1].trim() : "";
   }, [inputText]);
+
+  useEffect(() => {
+    const saved = localStorage.getItem(uiStorageKeys.previewMode);
+    if (saved === "phone" || saved === "wide") {
+      setPreviewMode(saved);
+    }
+  }, []);
+
+  const updatePreviewMode = useCallback((mode: PreviewMode) => {
+    setPreviewMode(mode);
+    localStorage.setItem(uiStorageKeys.previewMode, mode);
+  }, []);
 
   const updateEditorText = useCallback(
     (value: string | ((prev: string) => string)) => {
@@ -439,6 +452,8 @@ export default function EditorPage() {
               previewRef={previewRef}
               onPreviewScroll={handlePreviewScroll}
               outputHtml={previewHtml}
+              previewMode={previewMode}
+              onPreviewModeChange={updatePreviewMode}
             />
 
             <SettingsPane

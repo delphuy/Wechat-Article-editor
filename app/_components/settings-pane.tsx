@@ -70,6 +70,8 @@ type SettingsPaneProps = {
   onResetFormatTweaks: () => void;
   syncScroll: boolean;
   setSyncScroll: React.Dispatch<React.SetStateAction<boolean>>;
+  smartPasteEnabled: boolean;
+  onSmartPasteEnabledChange: (value: boolean) => void;
   onClearImageCache?: () => void | Promise<void>;
   favorites: string[];
   recent: string[];
@@ -90,6 +92,8 @@ export function SettingsPane({
   onResetFormatTweaks,
   syncScroll,
   setSyncScroll,
+  smartPasteEnabled,
+  onSmartPasteEnabledChange,
   onClearImageCache,
   favorites,
   recent,
@@ -423,27 +427,56 @@ export function SettingsPane({
         )}
       </div>
 
-      <div className="hidden md:block neo-panel px-2.5 py-2 shrink-0">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <ArrowLeftRight className="w-3.5 h-3.5 text-(--neo-ink)" />
-            <span className="text-xs font-semibold text-(--neo-ink)">滚动同步</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setSyncScroll(!syncScroll)}
-            className={`relative inline-flex h-6 w-10 items-center rounded-full border border-(--neo-line) transition-colors ${
-              syncScroll ? "bg-(--neo-accent)" : "bg-(--neo-section-header)"
-            }`}
-          >
-            <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
-                syncScroll ? "translate-x-5" : "translate-x-0.5"
+      <div className="neo-panel px-2.5 py-2 shrink-0 space-y-2.5">
+        <div className="hidden md:block">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <ArrowLeftRight className="w-3.5 h-3.5 text-(--neo-ink)" />
+              <span className="text-xs font-semibold text-(--neo-ink)">滚动同步</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSyncScroll(!syncScroll)}
+              className={`relative inline-flex h-6 w-10 items-center rounded-full border border-(--neo-line) transition-colors ${
+                syncScroll ? "bg-(--neo-accent)" : "bg-(--neo-section-header)"
               }`}
-            />
-          </button>
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                  syncScroll ? "translate-x-5" : "translate-x-0.5"
+                }`}
+              />
+            </button>
+          </div>
+          <p className="text-[11px] neo-text-muted mt-1">编辑区与预览区同步滚动</p>
         </div>
-        <p className="text-[11px] neo-text-muted mt-1">编辑区与预览区同步滚动</p>
+
+        <div>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-(--neo-ink)" />
+              <span className="text-xs font-semibold text-(--neo-ink)">智能粘贴</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onSmartPasteEnabledChange(!smartPasteEnabled)}
+              className={`relative inline-flex h-6 w-10 items-center rounded-full border border-(--neo-line) transition-colors ${
+                smartPasteEnabled ? "bg-(--neo-accent)" : "bg-(--neo-section-header)"
+              }`}
+              aria-pressed={smartPasteEnabled}
+              title="将富文本粘贴为 Markdown；Shift+粘贴强制纯文本"
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                  smartPasteEnabled ? "translate-x-5" : "translate-x-0.5"
+                }`}
+              />
+            </button>
+          </div>
+          <p className="text-[11px] neo-text-muted mt-1">
+            富文本转 Markdown；Shift+粘贴为纯文本
+          </p>
+        </div>
       </div>
     </div>
   );

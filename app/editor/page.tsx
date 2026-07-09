@@ -30,6 +30,7 @@ import { useClipboardCopy } from "../_hooks/use-clipboard-copy";
 import { useImageLibrary } from "../_hooks/use-image-library";
 import { useMarkdownTools } from "../_hooks/use-markdown-tools";
 import { useScrollSync } from "../_hooks/use-scroll-sync";
+import { useSmartPaste } from "../_hooks/use-smart-paste";
 import { useStyleFavorites } from "../_hooks/use-style-favorites";
 import { useTemplatePrefs } from "../_hooks/use-template-prefs";
 import { useTheme } from "../_hooks/use-theme";
@@ -66,6 +67,8 @@ export default function EditorPage() {
   const [inputText, setInputText] = useState(sampleText);
   const [activeTab, setActiveTab] = useState<ActiveTab>("input");
   const [previewMode, setPreviewMode] = useState<PreviewMode>("phone");
+  /** 智能粘贴默认开；localStorage "0" 为关 */
+  const [smartPasteEnabled, setSmartPasteEnabled] = useState(true);
   const [showImageModal, setShowImageModal] = useState(false);
   const [showWeChatModal, setShowWeChatModal] = useState(false);
   /** 旧路径 fallback：未入库的会话内 base64 */
@@ -140,11 +143,20 @@ export default function EditorPage() {
     if (saved === "phone" || saved === "wide") {
       setPreviewMode(saved);
     }
+    // "0" 为关，其余（含缺失）默认开
+    if (localStorage.getItem(uiStorageKeys.smartPaste) === "0") {
+      setSmartPasteEnabled(false);
+    }
   }, []);
 
   const updatePreviewMode = useCallback((mode: PreviewMode) => {
     setPreviewMode(mode);
     localStorage.setItem(uiStorageKeys.previewMode, mode);
+  }, []);
+
+  const onSmartPasteEnabledChange = useCallback((value: boolean) => {
+    setSmartPasteEnabled(value);
+    localStorage.setItem(uiStorageKeys.smartPaste, value ? "1" : "0");
   }, []);
 
   const updateEditorText = useCallback(
@@ -183,6 +195,14 @@ export default function EditorPage() {
     setImageDesc,
     setShowImageModal,
     ingestImageFile,
+    showToast,
+  });
+
+  const handleSmartPaste = useSmartPaste({
+    enabled: smartPasteEnabled,
+    ingestImageFile,
+    inputRef,
+    setInputText: updateEditorText,
     showToast,
   });
 
@@ -443,7 +463,7 @@ export default function EditorPage() {
               setInputText={updateEditorText}
               inputRef={inputRef}
               onInputScroll={handleInputScroll}
-              onPaste={markdownTools.handlePaste}
+              onPaste={handleSmartPaste}
               wordCount={wordCount}
               insertMarkdown={markdownTools.insertMarkdown}
               insertHeading={markdownTools.insertHeading}
@@ -485,6 +505,8 @@ export default function EditorPage() {
               onResetFormatTweaks={resetFormatTweaks}
               syncScroll={syncScroll}
               setSyncScroll={setSyncScroll}
+              smartPasteEnabled={smartPasteEnabled}
+              onSmartPasteEnabledChange={onSmartPasteEnabledChange}
               favorites={favorites}
               recent={recent}
               onToggleFavorite={toggleFavorite}

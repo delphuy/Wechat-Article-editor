@@ -11,6 +11,8 @@ type PreviewPaneProps = {
   outputHtml: string;
   previewMode: PreviewMode;
   onPreviewModeChange: (mode: PreviewMode) => void;
+  /** 桌面端固定像素宽（可拖拽调节） */
+  paneWidth?: number;
 };
 
 const emptyPreviewHtml = '<div class="neo-preview-empty">左侧输入内容后在此预览</div>';
@@ -22,6 +24,7 @@ export function PreviewPane({
   outputHtml,
   previewMode,
   onPreviewModeChange,
+  paneWidth,
 }: PreviewPaneProps) {
   const content = (
     <div
@@ -34,7 +37,10 @@ export function PreviewPane({
 
   return (
     <div
-      className={`flex-[1.2] flex-col overflow-hidden ${activeTab === "preview" ? "flex" : "hidden md:flex"}`}
+      className={`min-w-0 flex-col overflow-hidden max-md:w-full ${activeTab === "preview" ? "flex" : "hidden md:flex"} ${
+        paneWidth == null ? "flex-[1.2]" : "md:shrink-0"
+      }`}
+      style={paneWidth != null ? { width: paneWidth } : undefined}
     >
       <div className="sticky top-0 z-10 shrink-0 flex items-center justify-between gap-2 px-2 py-1.5 border-b border-(--neo-line) bg-(--neo-panel)">
         <span className="text-[11px] font-semibold text-(--neo-muted)">预览</span>

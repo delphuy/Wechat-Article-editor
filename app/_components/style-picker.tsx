@@ -55,19 +55,24 @@ export function StylePicker({
     return map;
   }, [allTemplates]);
 
-  const chips = useMemo(
-    () =>
-      SPECIAL_CHIPS.map((chip) => {
-        if (chip.id === "favorites") {
-          return { ...chip, name: `收藏${favorites.length ? ` (${favorites.length})` : ""}` };
-        }
-        if (chip.id === "recent") {
-          return { ...chip, name: `最近${recent.length ? ` (${recent.length})` : ""}` };
-        }
-        return chip;
-      }).concat(groupedTemplates.map((g) => ({ id: g.id, name: g.name }))),
-    [favorites.length, recent.length, groupedTemplates],
-  );
+  const chips = useMemo(() => {
+    const special: { id: string; name: string }[] = SPECIAL_CHIPS.map((chip) => {
+      if (chip.id === "favorites") {
+        return {
+          id: chip.id,
+          name: `收藏${favorites.length ? ` (${favorites.length})` : ""}`,
+        };
+      }
+      if (chip.id === "recent") {
+        return {
+          id: chip.id,
+          name: `最近${recent.length ? ` (${recent.length})` : ""}`,
+        };
+      }
+      return { id: chip.id, name: chip.name };
+    });
+    return special.concat(groupedTemplates.map((g) => ({ id: g.id, name: g.name })));
+  }, [favorites.length, recent.length, groupedTemplates]);
 
   const visibleTemplates = useMemo(() => {
     if (currentCategory === "all") {

@@ -73,6 +73,8 @@ export const uiStorageKeys = {
   styleRecent: "wechat-article-editor-style-recent",
   coverConfig: "wechat-article-editor-cover-config",
   smartPaste: "wechat-article-editor-smart-paste",
+  /** 桌面端三栏宽度 { editor, preview, settings } */
+  paneWidths: "wechat-article-editor-pane-widths",
 } as const;
 
 /** 对外文案与校验用的模板总数（与 allTemplates.length 保持一致） */

@@ -77,6 +77,8 @@ type SettingsPaneProps = {
   recent: string[];
   onToggleFavorite: (id: string) => void;
   onSelectTemplate?: (id: string) => void;
+  /** 桌面端固定像素宽（可拖拽调节） */
+  paneWidth?: number;
 };
 
 export function SettingsPane({
@@ -99,6 +101,7 @@ export function SettingsPane({
   recent,
   onToggleFavorite,
   onSelectTemplate,
+  paneWidth,
 }: SettingsPaneProps) {
   const [isTemplatesOpen, setIsTemplatesOpen] = useState(true);
   const [isTweaksOpen, setIsTweaksOpen] = useState(false);
@@ -126,7 +129,10 @@ export function SettingsPane({
 
   return (
     <div
-      className={`w-full md:w-64 lg:w-[320px] xl:w-[340px] flex-col gap-2 shrink-0 h-full overflow-hidden pb-4 md:pb-0 ${activeTab === "settings" ? "flex" : "hidden md:flex"}`}
+      className={`w-full flex-col gap-2 shrink-0 h-full overflow-hidden pb-4 md:pb-0 max-md:w-full ${activeTab === "settings" ? "flex" : "hidden md:flex"} ${
+        paneWidth == null ? "md:w-64 lg:w-[320px] xl:w-[340px]" : "md:shrink-0"
+      }`}
+      style={paneWidth != null ? { width: paneWidth } : undefined}
     >
       <div
         className={`neo-panel overflow-hidden flex flex-col shrink-0 ${isTemplatesOpen ? "flex-1 min-h-0" : ""}`}

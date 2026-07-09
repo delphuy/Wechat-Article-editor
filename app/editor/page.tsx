@@ -6,6 +6,7 @@ import { AppFooter } from "../_components/app-footer";
 import { AppHeader } from "../_components/app-header";
 import { MarkdownEditorPane } from "../_components/markdown-editor-pane";
 import { PreviewPane } from "../_components/preview-pane";
+import { ResizeHandle } from "../_components/resize-handle";
 import { SettingsPane } from "../_components/settings-pane";
 import { Toast } from "../_components/toast";
 import { WorkspacePane } from "../_components/workspace-pane";
@@ -34,6 +35,7 @@ import { useClipboardCopy } from "../_hooks/use-clipboard-copy";
 import { useCoverState } from "../_hooks/use-cover-state";
 import { useImageLibrary } from "../_hooks/use-image-library";
 import { useMarkdownTools } from "../_hooks/use-markdown-tools";
+import { usePaneWidths } from "../_hooks/use-pane-widths";
 import { useScrollSync } from "../_hooks/use-scroll-sync";
 import { useSmartPaste } from "../_hooks/use-smart-paste";
 import { useStyleFavorites } from "../_hooks/use-style-favorites";
@@ -120,6 +122,13 @@ export default function EditorPage() {
   });
 
   const { favorites, recent, toggleFavorite, pushRecent } = useStyleFavorites();
+  const {
+    widths: paneWidths,
+    hydrated: paneWidthsHydrated,
+    resizeEditorPreview,
+    resizePreviewSettings,
+    resetWidths: resetPaneWidths,
+  } = usePaneWidths();
 
   const handleToggleFavorite = useCallback(
     (id: string) => {
@@ -503,7 +512,7 @@ export default function EditorPage() {
               showToast={showToast}
             />
           ) : (
-            <div className="flex flex-col md:flex-row gap-1.5 sm:gap-2 h-full">
+            <div className="flex h-full min-h-0 flex-col gap-1.5 sm:gap-2 md:flex-row md:gap-0">
               <WorkspacePane
                 activeTab={activeTab}
                 supported={workspace.supported}
@@ -528,6 +537,7 @@ export default function EditorPage() {
                 onInputScroll={handleInputScroll}
                 onPaste={handleSmartPaste}
                 wordCount={wordCount}
+                paneWidth={paneWidthsHydrated ? paneWidths.editor : undefined}
                 insertMarkdown={markdownTools.insertMarkdown}
                 insertHeading={markdownTools.insertHeading}
                 insertList={markdownTools.insertList}
@@ -546,6 +556,12 @@ export default function EditorPage() {
                 onInsertModule={handleInsertModule}
               />
 
+              <ResizeHandle
+                label="拖拽调节编辑区与预览区宽度，双击恢复默认"
+                onDrag={resizeEditorPreview}
+                onReset={resetPaneWidths}
+              />
+
               <PreviewPane
                 activeTab={activeTab}
                 previewRef={previewRef}
@@ -553,6 +569,13 @@ export default function EditorPage() {
                 outputHtml={previewHtml}
                 previewMode={previewMode}
                 onPreviewModeChange={updatePreviewMode}
+                paneWidth={paneWidthsHydrated ? paneWidths.preview : undefined}
+              />
+
+              <ResizeHandle
+                label="拖拽调节预览区与设置区宽度，双击恢复默认"
+                onDrag={resizePreviewSettings}
+                onReset={resetPaneWidths}
               />
 
               <SettingsPane
@@ -574,6 +597,7 @@ export default function EditorPage() {
                 recent={recent}
                 onToggleFavorite={handleToggleFavorite}
                 onSelectTemplate={handleSelectTemplate}
+                paneWidth={paneWidthsHydrated ? paneWidths.settings : undefined}
                 onClearImageCache={async () => {
                   await imageLibrary.clearAll();
                   setPreviewUrlMap(new Map());

@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_APP_VERSION: packageJson.version,
   },
+  // 锁定 Turbopack 根为当前工程（npm run 时的 cwd），消除 worktree 多 lockfile 告警
+  turbopack: {
+    root: process.cwd(),
+  },
 };
 
 export default nextConfig;

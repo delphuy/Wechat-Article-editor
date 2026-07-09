@@ -31,8 +31,8 @@ export function CoverCanvas({ config, className = "" }: CoverCanvasProps) {
       className={`relative w-full overflow-hidden select-none ${className}`}
       style={{
         aspectRatio: RATIO_CSS[config.ratio],
-        background: hasBgImage ? undefined : bg,
-        backgroundColor: hasBgImage ? "#0f172a" : undefined,
+        // 勿同时写 background 与 backgroundColor，否则 React 重渲染会告警
+        ...(hasBgImage ? { backgroundColor: "#0f172a" } : { background: bg }),
         fontFamily,
         // CSS variables for deco / text
         ["--cover-label" as string]: scheme.label,

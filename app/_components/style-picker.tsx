@@ -85,92 +85,104 @@ export function StylePicker({
         : "该分类暂无皮肤";
 
   return (
-    <div className="flex flex-col gap-2 min-h-0 flex-1">
-      <div className="flex gap-1 overflow-x-auto px-0.5 py-0.5 scrollbar-hide">
-        {chips.map((chip) => (
-          <button
-            key={chip.id}
-            type="button"
-            onClick={() => onSelectCategory(chip.id)}
-            className={`whitespace-nowrap px-2 py-1 text-[11px] shrink-0 ${
-              currentCategory === chip.id ? "neo-tab neo-tab-active" : "neo-tab"
-            }`}
-          >
-            {chip.name}
-          </button>
-        ))}
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      {/* 分类条：独立横向滚动，保留可见滚动条便于桌面拖动 */}
+      <div
+        className="shrink-0 overflow-x-auto overscroll-x-contain custom-scrollbar pb-0.5"
+        style={{ WebkitOverflowScrolling: "touch" }}
+      >
+        <div className="flex w-max min-w-full gap-1 px-0.5">
+          {chips.map((chip) => (
+            <button
+              key={chip.id}
+              type="button"
+              onClick={() => onSelectCategory(chip.id)}
+              className={`whitespace-nowrap px-2.5 py-1 text-[11px] shrink-0 ${
+                currentCategory === chip.id ? "neo-tab neo-tab-active" : "neo-tab"
+              }`}
+            >
+              {chip.name}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-1.5 content-start">
+      {/* 卡片列表：独立纵向滚动，避免与外层嵌套抢滚轮 */}
+      <div
+        className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain custom-scrollbar pr-0.5"
+        style={{ WebkitOverflowScrolling: "touch" }}
+      >
         {visibleTemplates.length === 0 ? (
-          <p className="col-span-2 text-[11px] neo-text-muted text-center py-6 px-2">
-            {emptyMessage}
-          </p>
+          <p className="px-2 py-6 text-center text-[11px] neo-text-muted">{emptyMessage}</p>
         ) : (
-          visibleTemplates.map((template) => {
-            const swatches = swatchesFor(template);
-            const selected = currentTemplateId === template.id;
-            const favorited = favorites.includes(template.id);
+          <div className="grid grid-cols-1 gap-1.5 content-start sm:grid-cols-2">
+            {visibleTemplates.map((template) => {
+              const swatches = swatchesFor(template);
+              const selected = currentTemplateId === template.id;
+              const favorited = favorites.includes(template.id);
 
-            return (
-              <div
-                key={template.id}
-                className={`relative p-1.5 border rounded-md text-left transition-colors flex flex-col gap-1 ${
-                  selected
-                    ? "border-(--neo-accent) bg-(--neo-accent-soft)"
-                    : "border-(--neo-line) bg-(--neo-surface) hover:bg-(--neo-section-header)"
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => onSelectTemplate(template.id)}
-                  className="flex flex-col gap-1 text-left w-full"
+              return (
+                <div
+                  key={template.id}
+                  className={`relative flex flex-col gap-1 rounded-md border p-2 text-left transition-colors ${
+                    selected
+                      ? "border-(--neo-accent) bg-(--neo-accent-soft)"
+                      : "border-(--neo-line) bg-(--neo-surface) hover:bg-(--neo-section-header)"
+                  }`}
                 >
-                  <div className="flex h-2.5 w-full overflow-hidden rounded-sm border border-(--neo-line)">
-                    {(["bg", "heading", "accent"] as const).map((slot, i) => (
-                      <span
-                        key={`${template.id}-${slot}`}
-                        className="flex-1"
-                        style={{ backgroundColor: swatches[i] }}
-                      />
-                    ))}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onSelectTemplate(template.id)}
+                    className="flex w-full flex-col gap-1 text-left"
+                  >
+                    <div className="flex h-3 w-full overflow-hidden rounded-sm border border-(--neo-line)">
+                      {(["bg", "heading", "accent"] as const).map((slot, i) => (
+                        <span
+                          key={`${template.id}-${slot}`}
+                          className="flex-1"
+                          style={{ backgroundColor: swatches[i] }}
+                        />
+                      ))}
+                    </div>
 
-                  <div className="flex items-start justify-between gap-1 w-full pr-5">
-                    <span className="font-medium text-[11px] text-(--neo-ink) truncate leading-tight">
-                      {template.name}
-                    </span>
-                  </div>
+                    <div className="flex w-full items-start justify-between gap-1 pr-5">
+                      <span className="truncate text-[12px] font-medium leading-tight text-(--neo-ink)">
+                        {template.name}
+                      </span>
+                    </div>
 
-                  <p className="text-[10px] neo-text-muted line-clamp-2 leading-snug">
-                    {template.desc}
-                  </p>
-                </button>
+                    <p className="line-clamp-2 text-[10px] leading-snug neo-text-muted">
+                      {template.desc}
+                    </p>
+                  </button>
 
-                <button
-                  type="button"
-                  title={favorited ? "取消收藏" : "收藏"}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleFavorite(template.id);
-                  }}
-                  className="absolute top-1 right-1 shrink-0 p-0.5 rounded hover:bg-(--neo-accent-soft)"
-                >
-                  <Star
-                    className={`w-3 h-3 ${
-                      favorited ? "fill-(--neo-accent) text-(--neo-accent)" : "text-(--neo-muted)"
-                    }`}
-                  />
-                </button>
+                  <button
+                    type="button"
+                    title={favorited ? "取消收藏" : "收藏"}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleFavorite(template.id);
+                    }}
+                    className="absolute top-1.5 right-1.5 shrink-0 rounded p-0.5 hover:bg-(--neo-accent-soft)"
+                  >
+                    <Star
+                      className={`h-3.5 w-3.5 ${
+                        favorited
+                          ? "fill-(--neo-accent) text-(--neo-accent)"
+                          : "text-(--neo-muted)"
+                      }`}
+                    />
+                  </button>
 
-                {selected && (
-                  <div className="absolute -top-1.5 -left-1.5 bg-(--neo-accent) text-white rounded-full p-0.5">
-                    <Check className="w-2.5 h-2.5" strokeWidth={3} />
-                  </div>
-                )}
-              </div>
-            );
-          })
+                  {selected && (
+                    <div className="absolute -top-1.5 -left-1.5 rounded-full bg-(--neo-accent) p-0.5 text-white">
+                      <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         )}
       </div>
     </div>

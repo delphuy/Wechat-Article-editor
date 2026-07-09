@@ -126,7 +126,7 @@ export function SettingsPane({
 
   return (
     <div
-      className={`w-full md:w-56 lg:w-[260px] flex-col gap-2 shrink-0 h-full overflow-hidden pb-4 md:pb-0 ${activeTab === "settings" ? "flex" : "hidden md:flex"}`}
+      className={`w-full md:w-64 lg:w-[320px] xl:w-[340px] flex-col gap-2 shrink-0 h-full overflow-hidden pb-4 md:pb-0 ${activeTab === "settings" ? "flex" : "hidden md:flex"}`}
     >
       <div
         className={`neo-panel overflow-hidden flex flex-col shrink-0 ${isTemplatesOpen ? "flex-1 min-h-0" : ""}`}
@@ -148,7 +148,8 @@ export function SettingsPane({
         </button>
 
         {isTemplatesOpen && (
-          <div className="p-2 overflow-y-auto flex-1 content-start bg-(--neo-surface) custom-scrollbar space-y-2 flex flex-col min-h-0">
+          <div className="flex min-h-0 flex-1 flex-col gap-2 bg-(--neo-surface) p-2">
+            {/* StylePicker 内部自管列表滚动；主题色固定在底部不进滚动区 */}
             <StylePicker
               groupedTemplates={groupedTemplates}
               currentTemplateId={currentTemplateId}
@@ -160,10 +161,10 @@ export function SettingsPane({
               onToggleFavorite={onToggleFavorite}
             />
 
-            <div className="border border-(--neo-line) rounded-md bg-(--neo-section-header) p-2 shrink-0">
-              <div className="flex items-center justify-between mb-1.5">
+            <div className="shrink-0 rounded-md border border-(--neo-line) bg-(--neo-section-header) p-2">
+              <div className="mb-1.5 flex items-center justify-between">
                 <div className="flex items-center gap-1 text-[11px] font-medium text-(--neo-ink)">
-                  <Palette className="w-3 h-3" />
+                  <Palette className="h-3 w-3" />
                   主题色
                 </div>
                 {formatTweaks.themeColor !== currentTemplate?.themeColor && (
@@ -177,13 +178,13 @@ export function SettingsPane({
                 )}
               </div>
               <div className="flex gap-1.5">
-                <div className="relative w-8 h-8 shrink-0 border border-(--neo-line) rounded-md overflow-hidden cursor-pointer">
+                <div className="relative h-8 w-8 shrink-0 cursor-pointer overflow-hidden rounded-md border border-(--neo-line)">
                   <input
                     type="color"
                     id="theme-color-input"
                     value={formatTweaks.themeColor || currentTemplate?.themeColor || "#2563eb"}
                     onChange={(e) => updateFormatTweaks("themeColor", e.target.value)}
-                    className="absolute -inset-1 w-[150%] h-[150%] cursor-pointer border-none p-0 m-0"
+                    className="absolute -inset-1 m-0 h-[150%] w-[150%] cursor-pointer border-none p-0"
                   />
                 </div>
                 <input
@@ -191,7 +192,7 @@ export function SettingsPane({
                   value={formatTweaks.themeColor || ""}
                   placeholder={currentTemplate?.themeColor || "Hex"}
                   onChange={(e) => updateFormatTweaks("themeColor", e.target.value)}
-                  className="neo-input flex-1 h-8 px-2 text-xs"
+                  className="neo-input h-8 flex-1 px-2 text-xs"
                 />
               </div>
             </div>
